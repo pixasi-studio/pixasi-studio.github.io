@@ -39,8 +39,10 @@ dialog{width:min(92vw,480px);max-height:88vh;overflow:auto;background:#111827;co
 <dialog id="setupDialog">
  <div class="modal-head"><h2>Mac connection setup</h2><button class="close" id="closeSetup" aria-label="Close">×</button></div>
  <div class="modal-body">
-  <p class="help">Your credentials are kept in this browser on this iPhone. They are not displayed on the dashboard. Your Mac must be awake and connected to Tailscale.</p>
-  <div class="field"><label for="endpoint">MAC TAILSCALE HTTPS ADDRESS</label><input id="endpoint" type="url" placeholder="https://your-mac.your-tailnet.ts.net" autocapitalize="off" spellcheck="false"></div>
+  <p class="help">Cloud mode keeps the last verified reading available even when your Mac is off. The Mac must be awake only to publish a new Antigravity quota reading. Credentials stay in this browser on this iPhone.</p>
+  <div class="field"><label for="cloudEndpoint">CLOUDFLARE WORKER URL</label><input id="cloudEndpoint" type="url" placeholder="https://ai-usage-tracker-cloud.your-subdomain.workers.dev" autocapitalize="off" spellcheck="false"></div>
+  <div class="field"><label for="cloudToken">CLOUDFLARE READ TOKEN</label><div class="inputwrap"><input id="cloudToken" type="password" placeholder="Paste your private READ_TOKEN" autocomplete="off"><button class="reveal" id="revealCloud" type="button">Show</button></div></div>
+  <div class="field"><label for="endpoint">MAC TAILSCALE HTTPS ADDRESS (OPTIONAL DIRECT MODE)</label><input id="endpoint" type="url" placeholder="https://your-mac.your-tailnet.ts.net" autocapitalize="off" spellcheck="false"></div>
   <div class="field"><label for="token">DASHBOARD TOKEN</label><div class="inputwrap"><input id="token" type="password" placeholder="Paste your private dashboard token" autocomplete="off"><button class="reveal" id="reveal" type="button">Show</button></div></div>
   <button class="btn" id="connect">Save & connect</button>
   <button class="btn secondary" id="refresh">Sync now</button>
@@ -51,8 +53,9 @@ dialog{width:min(92vw,480px);max-height:88vh;overflow:auto;background:#111827;co
 <script>
 const $=id=>document.getElementById(id);
 const KEY_ENDPOINT="aiut_endpoint",KEY_TOKEN="aiut_token";
+const KEY_CLOUD_URL="aiut_cloud_url",KEY_CLOUD_TOKEN="aiut_cloud_token";
 const KEY_SNAPSHOT="aiut_last_snapshot_v1";
-let endpoint=localStorage.getItem(KEY_ENDPOINT)||"",token=localStorage.getItem(KEY_TOKEN)||"",latest=null,lastUpdated=0,requesting=false,isCached=false;
+let endpoint=localStorage.getItem(KEY_ENDPOINT)||"",token=localStorage.getItem(KEY_TOKEN)||"",cloudEndpoint=localStorage.getItem(KEY_CLOUD_URL)||"",cloudToken=localStorage.getItem(KEY_CLOUD_TOKEN)||"",latest=null,lastUpdated=0,requesting=false,isCached=false;
 function saveSnapshot(data){try{localStorage.setItem(KEY_SNAPSHOT,JSON.stringify({data,fetchedAt:Date.now()}))}catch(e){console.warn("Could not persist usage snapshot",e)}}
 function loadSnapshot(){try{const raw=localStorage.getItem(KEY_SNAPSHOT);if(!raw)return;const snap=JSON.parse(raw);if(snap&&snap.data&&Array.isArray(snap.data.groups)){lastUpdated=Number(snap.fetchedAt)||0;isCached=true;draw(snap.data,true)}}catch(e){console.warn("Could not restore usage snapshot",e)}}
 $("endpoint").value=endpoint;
@@ -70,29 +73,47 @@ function countdowns(){
  $("timeline").innerHTML=items.length?items.map(x=>'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>'+esc(x.name)+'</strong><small>'+esc(x.group)+' · '+new Date(x.reset).toLocaleString()+'</small></div><span class="reset-count '+(x.left<3600000?'warn':'')+'">'+fmt(x.left)+'</span></div>').join(""):'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule returned</strong><small>Check the Antigravity CLI response.</small></div></div>';
 }
 function draw(data,cached=false){
- latest=data;isCached=cached;const groups=data.groups||[],buckets=groups.flatMap(g=>(g.buckets||[]).map(b=>({...b,group:g.name})));
+ latest=data;isCached=cached;const cloudState=data.cloud?.status;const stale=cached||cloudState==="stale";if(data.cloud?.last_seen)lastUpdated=Date.parse(data.cloud.last_seen)||lastUpdated;const groups=data.groups||[],buckets=groups.flatMap(g=>(g.buckets||[]).map(b=>({...b,group:g.name})));
  $("groupCount").textContent=groups.length+" GROUP"+(groups.length===1?"":"S")+" · "+buckets.length+" WINDOWS";
  $("cards").innerHTML=buckets.length?buckets.map(b=>{const p=Math.max(0,Math.min(100,Number(b.remaining_fraction||0)*100));const t=Date.parse(b.reset_time||"");const left=Number.isFinite(t)?t-Date.now():null;return '<article class="quota"><div class="quota-top"><span class="quota-name">'+esc(b.name)+'</span><span class="percent">'+p.toFixed(0)+'%</span></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="quota-meta"><div class="meta-row"><span>Time to reset</span><b data-reset="'+(Number.isFinite(t)?t:'')+'" class="'+(left!==null&&left<3600000?'warn':'')+'">'+(left===null?'Unavailable':fmt(left))+'</b></div><div class="meta-row"><span>Reset date</span><b>'+(Number.isFinite(t)?new Date(t).toLocaleString():'Not provided')+'</b></div><div class="meta-row"><span>Quota group</span><b>'+esc(b.group)+'</b></div></div></article>'}).join(""):'<div class="empty" style="grid-column:1/-1"><strong>No quota windows returned</strong>The CLI response did not include any usage buckets.</div>';
  const stamp=lastUpdated||Date.now();
- $("lastSync").textContent=(cached?"LAST MAC SYNC ":"UPDATED ")+new Date(stamp).toLocaleString();
- $("status").textContent=cached?"● CACHED":"● LIVE";$("status").className=cached?"status":"status ok";
- $("source").textContent=cached?"SAVED ON THIS IPHONE":"ANTIGRAVITY CLI";
- $("connectionHint").textContent=cached?"Showing saved reading · countdowns continue · quota % is not live":"Mac online · latest reading saved on this iPhone";
+ $("lastSync").textContent=(stale?"LAST VERIFIED ":"LAST SYNC ")+new Date(stamp).toLocaleString();
+ $("status").textContent=stale?"● CLOUD STALE":(cloudState==="live"?"● CLOUD LIVE":(cached?"● CACHED":"● LIVE"));$("status").className=stale?"status bad":"status ok";
+ $("source").textContent=cloudState?"CLOUDFLARE · VERIFIED SNAPSHOT":(cached?"SAVED ON THIS IPHONE":"ANTIGRAVITY CLI");
+ $("connectionHint").textContent=stale?"Last verified quota shown · countdowns continue · percentage is not live":(cloudState==="live"?"Cloud synced from Mac · snapshot stored remotely":"Mac online · latest reading saved on this iPhone");
  countdowns();
 }
 async function refresh(){
- if(!endpoint||!token){$("status").textContent="SETUP NEEDED";$("status").className="status";return}
+ const useCloud=!!(cloudEndpoint&&cloudToken),base=useCloud?cloudEndpoint:endpoint,auth=useCloud?cloudToken:token;
+ if(!base||!auth){$("status").textContent="SETUP NEEDED";$("status").className="status";return}
  if(requesting)return;requesting=true;$("status").textContent="SYNCING";$("status").className="status";
- try{const r=await fetch(endpoint.replace(/\/+$/,"")+"/api/usage",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await r.json();if(!r.ok)throw new Error(data.error||"HTTP "+r.status);lastUpdated=Date.now();saveSnapshot(data);draw(data,false)}
- catch(e){if(latest){draw(latest,true);$("status").textContent="● MAC OFFLINE";$("status").className="status bad";$("connectionHint").textContent="Mac unavailable · showing last saved snapshot"}else{$("status").textContent="OFFLINE";$("status").className="status bad";$("desc").textContent="Unable to reach Mac: "+e.message;$("connectionHint").textContent="Check Mac power and Tailscale connection"}}
- finally{requesting=false}
+ try{
+  const r=await fetch(base.replace(/\/+$/,"")+"/api/usage",{headers:{Authorization:"Bearer "+auth},cache:"no-store"});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"HTTP "+r.status);
+  lastUpdated=Date.parse(data.cloud?.last_seen||data.updated_at||"")||Date.now();saveSnapshot(data);draw(data,false);
+ }catch(e){
+  if(latest){draw(latest,true);$("status").textContent=useCloud?"● CLOUD UNREACHABLE":"● MAC OFFLINE";$("status").className="status bad";$("connectionHint").textContent="Showing last saved verified reading · "+e.message}
+  else{$("status").textContent="OFFLINE";$("status").className="status bad";$("desc").textContent="Unable to reach usage source: "+e.message;$("connectionHint").textContent="Check the Cloudflare Worker or Mac connection"}
+ }finally{requesting=false}
 }
-function openSetup(){ $("endpoint").value=endpoint;$("token").value=token;$("setupDialog").showModal() }
+function openSetup(){ $("endpoint").value=endpoint;$("token").value=token;$("cloudEndpoint").value=cloudEndpoint;$("cloudToken").value=cloudToken;$("setupDialog").showModal() }
 $("openSetup").onclick=openSetup;$("setupBottom").onclick=openSetup;$("closeSetup").onclick=()=>$("setupDialog").close();
 $("reveal").onclick=()=>{const p=$("token");p.type=p.type==="password"?"text":"password";$("reveal").textContent=p.type==="password"?"Show":"Hide"};
-$("connect").onclick=()=>{const e=$("endpoint").value.trim().replace(/\/+$/,""),t=$("token").value.trim();if(!/^https:\/\//i.test(e)){alert("Enter the HTTPS address shown by tailscale serve status.");return}if(!t){alert("Enter your private dashboard token.");return}endpoint=e;token=t;localStorage.setItem(KEY_ENDPOINT,e);localStorage.setItem(KEY_TOKEN,t);$("setupDialog").close();refresh()};
+$("revealCloud").onclick=()=>{const p=$("cloudToken");p.type=p.type==="password"?"text":"password";$("revealCloud").textContent=p.type==="password"?"Show":"Hide"};
+$("connect").onclick=()=>{
+ const e=$("endpoint").value.trim().replace(/\/+$/,""),t=$("token").value.trim();
+ const ce=$("cloudEndpoint").value.trim().replace(/\/+$/,""),ct=$("cloudToken").value.trim();
+ if((ce&&!/^https:\/\//i.test(ce))||(e&&!/^https:\/\//i.test(e))){alert("Connection URLs must use HTTPS.");return}
+ if((ce&&!ct)||(!ce&&ct)){alert("Enter both Cloudflare Worker URL and READ_TOKEN.");return}
+ if((e&&!t)||(!e&&t)){alert("Enter both Mac Tailscale URL and dashboard token.");return}
+ if(!ce&&!e){alert("Enter your Cloudflare Worker URL and READ_TOKEN.");return}
+ endpoint=e;token=t;cloudEndpoint=ce;cloudToken=ct;
+ localStorage.setItem(KEY_ENDPOINT,e);localStorage.setItem(KEY_TOKEN,t);
+ localStorage.setItem(KEY_CLOUD_URL,ce);localStorage.setItem(KEY_CLOUD_TOKEN,ct);
+ $("setupDialog").close();refresh();
+};
 $("refresh").onclick=refresh;
-$("disconnect").onclick=()=>{if(!confirm("Forget the saved Mac address and token on this iPhone?"))return;localStorage.removeItem(KEY_ENDPOINT);localStorage.removeItem(KEY_TOKEN);endpoint="";token="";latest=null;$("setupDialog").close();$("status").textContent="SETUP NEEDED";$("status").className="status";$("next").textContent="Waiting for usage data";$("desc").textContent="Connect your Mac to monitor Antigravity quota and reset windows.";$("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><strong>Connection removed</strong>Open Connection Setup to reconnect your Mac.</div>'};
+$("disconnect").onclick=()=>{if(!confirm("Forget the saved Mac address and token on this iPhone?"))return;localStorage.removeItem(KEY_ENDPOINT);localStorage.removeItem(KEY_TOKEN);localStorage.removeItem(KEY_CLOUD_URL);localStorage.removeItem(KEY_CLOUD_TOKEN);endpoint="";token="";cloudEndpoint="";cloudToken="";latest=null;$("setupDialog").close();$("status").textContent="SETUP NEEDED";$("status").className="status";$("next").textContent="Waiting for usage data";$("desc").textContent="Connect your Mac to monitor Antigravity quota and reset windows.";$("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><strong>Connection removed</strong>Open Connection Setup to reconnect your Mac.</div>'};
 loadSnapshot();
 if(endpoint&&token)refresh();else if(!latest)$("status").textContent="SETUP NEEDED";
 setInterval(()=>{if(endpoint&&token)refresh()},60000);setInterval(countdowns,1000);
