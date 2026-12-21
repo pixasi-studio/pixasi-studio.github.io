@@ -34,7 +34,8 @@ export default {
   return json({error:"not_found"},404);
  },
  async scheduled(controller,env,ctx){
-  // Scheduled heartbeat only. No quota values are fabricated.
-  await env.KV?.put("last_cloud_check",now(),{expirationTtl:86400});
+  // Cloudflare Cron heartbeat only. There is no supported official remote
+  // personal-subscription quota endpoint to poll, so this never invents data.
+  console.log(JSON.stringify({event:"scheduled_heartbeat",scheduled_at:now(),cron:controller.cron,quota_source:"unavailable"}));
  }
 };
