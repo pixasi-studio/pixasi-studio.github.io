@@ -33,7 +33,7 @@ def usage():
     return result
 
 class Handler(BaseHTTPRequestHandler):
-    def headers(self, status=200):
+    def send_headers(self, status=200):
         self.send_response(status)
         origin = self.headers.get("Origin", "")
         if origin == ALLOWED_ORIGIN:
@@ -45,22 +45,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
     def do_OPTIONS(self):
-        self.headers(204)
+        self.send_headers(204)
     def do_GET(self):
         if self.path == "/health":
-            self.headers()
+            self.send_headers()
             self.wfile.write(json.dumps({"ok": True}).encode())
             return
         if self.path != "/api/usage":
-            self.headers(404); self.wfile.write(b'{"error":"not found"}'); return
+            self.send_headers(404); self.wfile.write(b'{"error":"not found"}'); return
         if self.headers.get("Authorization", "") != "Bearer " + TOKEN:
-            self.headers(401); self.wfile.write(b'{"error":"unauthorized"}'); return
+            self.send_headers(401); self.wfile.write(b'{"error":"unauthorized"}'); return
         try:
             payload = usage()
-            self.headers()
+            self.send_headers()
             self.wfile.write(json.dumps(payload).encode())
         except Exception as exc:
-            self.headers(502)
+            self.send_headers(502)
             self.wfile.write(json.dumps({"error": str(exc)}).encode())
     def log_message(self, fmt, *args):
         print("%s - %s" % (self.log_date_time_string(), fmt % args), flush=True)
