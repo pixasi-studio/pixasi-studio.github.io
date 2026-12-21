@@ -66,8 +66,8 @@ function countdowns(){
  if(items.length){if(items[0].left>0){$("next").textContent=fmt(items[0].left);$("desc").textContent=items[0].group+" · "+items[0].name+" resets next."}else{$("next").textContent="Reset time reached";$("desc").textContent="Waiting for a fresh Mac reading to confirm the renewed quota."}}
  $("timeline").innerHTML=items.length?items.map(x=>'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>'+esc(x.name)+'</strong><small>'+esc(x.group)+' · '+new Date(x.reset).toLocaleString()+'</small></div><span class="reset-count '+(x.left<3600000?'warn':'')+'">'+fmt(x.left)+'</span></div>').join(""):'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule returned</strong><small>Check the Antigravity CLI response.</small></div></div>';
 }
-function draw(data){
- latest=data;lastUpdated=Date.now();const groups=data.groups||[],buckets=groups.flatMap(g=>(g.buckets||[]).map(b=>({...b,group:g.name})));
+function draw(data,cached=false){
+ latest=data;isCached=cached;const groups=data.groups||[],buckets=groups.flatMap(g=>(g.buckets||[]).map(b=>({...b,group:g.name})));
  $("groupCount").textContent=groups.length+" GROUP"+(groups.length===1?"":"S")+" · "+buckets.length+" WINDOWS";
  $("cards").innerHTML=buckets.length?buckets.map(b=>{const p=Math.max(0,Math.min(100,Number(b.remaining_fraction||0)*100));const t=Date.parse(b.reset_time||"");const left=Number.isFinite(t)?t-Date.now():null;return '<article class="quota"><div class="quota-top"><span class="quota-name">'+esc(b.name)+'</span><span class="percent">'+p.toFixed(0)+'%</span></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="quota-meta"><div class="meta-row"><span>Time to reset</span><b class="'+(left!==null&&left<3600000?'warn':'')+'">'+(left===null?'Unavailable':fmt(left))+'</b></div><div class="meta-row"><span>Reset date</span><b>'+(Number.isFinite(t)?new Date(t).toLocaleString():'Not provided')+'</b></div><div class="meta-row"><span>Quota group</span><b>'+esc(b.group)+'</b></div></div></article>'}).join(""):'<div class="empty" style="grid-column:1/-1"><strong>No quota windows returned</strong>The CLI response did not include any usage buckets.</div>';
  const stamp=lastUpdated||Date.now();
@@ -90,7 +90,8 @@ $("reveal").onclick=()=>{const p=$("token");p.type=p.type==="password"?"text":"p
 $("connect").onclick=()=>{const e=$("endpoint").value.trim().replace(/\/+$/,""),t=$("token").value.trim();if(!/^https:\/\//i.test(e)){alert("Enter the HTTPS address shown by tailscale serve status.");return}if(!t){alert("Enter your private dashboard token.");return}endpoint=e;token=t;localStorage.setItem(KEY_ENDPOINT,e);localStorage.setItem(KEY_TOKEN,t);$("setupDialog").close();refresh()};
 $("refresh").onclick=refresh;
 $("disconnect").onclick=()=>{if(!confirm("Forget the saved Mac address and token on this iPhone?"))return;localStorage.removeItem(KEY_ENDPOINT);localStorage.removeItem(KEY_TOKEN);endpoint="";token="";latest=null;$("setupDialog").close();$("status").textContent="SETUP NEEDED";$("status").className="status";$("next").textContent="Waiting for usage data";$("desc").textContent="Connect your Mac to monitor Antigravity quota and reset windows.";$("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><strong>Connection removed</strong>Open Connection Setup to reconnect your Mac.</div>'};
-if(endpoint&&token)refresh();else $("status").textContent="SETUP NEEDED";
+loadSnapshot();
+if(endpoint&&token)refresh();else if(!latest)$("status").textContent="SETUP NEEDED";
 setInterval(()=>{if(endpoint&&token)refresh()},60000);setInterval(countdowns,1000);
 </script>
 </body></html>
