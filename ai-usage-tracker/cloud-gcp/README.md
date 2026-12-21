@@ -5,7 +5,7 @@ This deployment removes the Mac as a runtime dependency. A small Compute Engine 
 ## Important accuracy and security notes
 
 - The collector runs the documented `agy usage --json` command. It does not scrape account pages or call undocumented quota endpoints.
-- Google documents Linux CLI installation and a headless `agy login --no-browser` flow. Authentication is completed directly on the VM using the one-time URL/code flow. Never paste Google authorization codes or credentials into ChatGPT.
+- Google documents Linux CLI installation and a headless `export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"\neval "$(gnome-keyring-daemon --start --components=secrets)"\nagy login --no-browser` flow. Authentication is completed directly on the VM using the one-time URL/code flow. Never paste Google authorization codes or credentials into ChatGPT.
 - Google documents Linux Secret Service/dbus as a supported credential store. The VM setup installs dbus and gnome-keyring; verify `agy login --status` and a manual collector run before enabling the timer. Do not enable unattended collection if the CLI cannot read its saved credentials in the service context.
 - The CLI payload's `reset_time` values are preserved. `captured_at` is when this collector observed the response; it is not represented as a Google-issued source timestamp.
 - Gemini Apps subscription quota is not included. This collector reports Antigravity CLI quota only.
@@ -36,7 +36,7 @@ cd pixasi-studio.github.io/ai-usage-tracker/cloudflare
 bash setup.sh
 ```
 
-The script authorizes Wrangler, creates D1, applies migrations, generates the ingest token, and deploys the Worker. Keep the printed `workers.dev` URL and the private token file `.cloud-ingest-token` in this Cloud Shell session.
+The script authorizes Wrangler, creates D1, applies migrations, generates private ingest and read tokens, and deploys the Worker. Keep the printed `workers.dev` URL and both private token files (`.cloud-ingest-token` and `.cloud-read-token`) in this Cloud Shell session. Enter the read token into the dashboard’s Private cloud connection field on your iPhone; never send either token in chat.
 
 ### B. Provision Google Cloud VM
 
@@ -85,7 +85,7 @@ sudo systemctl enable --now ai-usage-collector.timer
 systemctl list-timers ai-usage-collector.timer
 ```
 
-Check Worker health and the dashboard. A first snapshot should show its collector observation timestamp and the original reset times returned by the CLI.
+Check Worker health and the dashboard. Replace the `API_BASE` placeholder in `ai-usage-tracker/index.html` with the Worker URL and publish that dashboard update. Open the iPhone dashboard, paste the contents of `.cloud-read-token` into **Private cloud connection**, and save. A first snapshot should show its collector observation timestamp and the original reset times returned by the CLI.
 
 ## Limitations
 
