@@ -80,7 +80,7 @@ function draw(data,cached=false){
 async function refresh(){
  if(!endpoint||!token){$("status").textContent="SETUP NEEDED";$("status").className="status";return}
  if(requesting)return;requesting=true;$("status").textContent="SYNCING";$("status").className="status";
- try{const r=await fetch(endpoint.replace(/\\/+$/,"")+"/api/usage",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await r.json();if(!r.ok)throw new Error(data.error||"HTTP "+r.status);lastUpdated=Date.now();saveSnapshot(data);draw(data,false)}
+ try{const r=await fetch(endpoint.replace(/\/+$/,"")+"/api/usage",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await r.json();if(!r.ok)throw new Error(data.error||"HTTP "+r.status);lastUpdated=Date.now();saveSnapshot(data);draw(data,false)}
  catch(e){if(latest){draw(latest,true);$("status").textContent="● MAC OFFLINE";$("status").className="status bad";$("connectionHint").textContent="Mac unavailable · showing last saved snapshot"}else{$("status").textContent="OFFLINE";$("status").className="status bad";$("desc").textContent="Unable to reach Mac: "+e.message;$("connectionHint").textContent="Check Mac power and Tailscale connection"}}
  finally{requesting=false}
 }
