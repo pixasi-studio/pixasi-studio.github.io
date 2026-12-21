@@ -7,8 +7,7 @@ echo "== AI Usage Tracker 3.0 / Cloudflare API =="
 npx --yes wrangler@latest login
 echo
 echo "Create the D1 database. If it already exists, use its existing database ID."
-npx --yes wrangler@latest d1 create ai-usage-tracker
-echo
+if ! npx --yes wrangler@latest d1 create ai-usage-tracker; then\n  echo "D1 creation did not complete. If the database already exists, continue with its existing ID."\nfi\necho
 read -r -p "Paste the D1 database ID: " DB_ID
 if [[ -z "$DB_ID" ]]; then echo "A D1 database ID is required."; exit 1; fi
 python3 - "$DB_ID" <<'PY'
