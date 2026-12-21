@@ -1,0 +1,17 @@
+{
+  "name": "AI Usage Tracker",
+  "short_name": "AI Usage",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e16",
+  "theme_color": "#10131d",
+  "icons": [
+    {
+      "src": "./antigravity-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
