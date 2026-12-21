@@ -1,27 +1,40 @@
-# AI Usage Tracker 2.0 — Cloudflare backend
+# AI Usage Tracker 3.0 — iPhone-first cloud monitor
 
-This Worker stores verified snapshots sent by the Mac Antigravity CLI collector. It does not call a private Google quota endpoint and does not fabricate usage while the Mac is off.
+This version uses official-source-only reporting. It deliberately does **not** invent personal quota percentages or reset timestamps.
 
-## Endpoints
+## Current provider availability
 
-- GET /api/health — public service health.
-- POST /api/ingest — Mac collector only; requires INGEST_TOKEN.
-- GET /api/usage — iPhone dashboard; requires READ_TOKEN. Returns the latest verified snapshot and freshness.
-- GET /api/history?limit=100 — authenticated snapshot history.
-- Cron runs every 15 minutes for retention maintenance only; it does not query Antigravity.
+- **Antigravity:** Google documents personal quota inspection through the signed-in Antigravity app/CLI (including `agy usage --json`). No supported public API for third-party cloud polling of that personal subscription quota is documented.
+- **Gemini Apps subscription:** Google exposes usage limits in Gemini app settings and notifications. No supported public API for reading an individual's remaining subscription quota is documented.
 
-A reading is labelled live for 150 seconds after the Mac collector posts it. Older readings are labelled stale. Reset countdowns use the exact reset_time supplied by agy usage --json.
+Official references:
+- https://antigravity.google/docs/cli/commands/usage/
+- https://support.google.com/gemini/answer/16275805
 
-## Setup
+Therefore both providers are explicitly labelled **unavailable** in this iPhone-only cloud build until Google offers a supported official data interface. The Worker never reads private account pages, scrapes logged-in sessions, or estimates quota values.
 
-From this directory, run:
+## Deploy
 
-    bash setup.sh
+From this directory:
 
-The script installs Wrangler locally, signs in to Cloudflare, creates the D1 database, applies migrations, generates independent ingest/read secrets, and deploys the Worker. Private values are saved to .cloud-secrets, which is gitignored.
+```bash
+bash setup.sh
+```
 
-After deployment, configure the Mac agent with the Worker URL and ingest token, then configure the iPhone dashboard with the Worker URL and read token.
+This requires a one-time Cloudflare account sign-in and deploy authorization. It deploys the Worker and prints a `workers.dev` URL. No Mac, Tailscale, D1 database, Google credential, or app-specific token is required.
 
-## Security
+After deployment, set the printed Worker URL in `../index.html` as `API_BASE` (replace the placeholder), then commit the dashboard update to GitHub Pages.
 
-Keep .cloud-secrets private. Never commit it, paste it into chat, or expose it in screenshots. Rotate secrets with Wrangler if they are exposed.
+## Refresh behaviour
+
+- Worker Cron is configured for every five minutes.
+- The iPhone dashboard checks the Worker every five minutes while open and immediately when reopened/foregrounded.
+- iOS may suspend web-app JavaScript while the app is closed or in the background. The page cannot guarantee a background fetch or push notification by itself.
+- A successful cloud check confirms service reachability, **not** provider quota availability.
+
+## API
+
+- GET /api/health
+- GET /api/usage
+
+The API returns provider status, checked timestamp, reason for unavailability, and official documentation links. Quota and reset fields remain null.
