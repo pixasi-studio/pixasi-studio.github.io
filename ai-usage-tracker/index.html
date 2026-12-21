@@ -63,7 +63,9 @@ function countdowns(){
  const now=Date.now(),items=[];
  (latest.groups||[]).forEach(g=>(g.buckets||[]).forEach(b=>{const t=Date.parse(b.reset_time||"");if(Number.isFinite(t))items.push({group:g.name,name:b.name,reset:t,left:t-now})}));
  items.sort((a,b)=>a.reset-b.reset);
- if(items.length){if(items[0].left>0){$("next").textContent=fmt(items[0].left);$("desc").textContent=items[0].group+" · "+items[0].name+" resets next."}else{$("next").textContent="Reset time reached";$("desc").textContent="Waiting for a fresh Mac reading to confirm the renewed quota."}}
+ const upcoming=items.filter(x=>x.left>0);
+ if(upcoming.length){$("next").textContent=fmt(upcoming[0].left);$("desc").textContent=upcoming[0].group+" · "+upcoming[0].name+" resets next."}
+ else if(items.length){$("next").textContent="Reset time reached";$("desc").textContent="Waiting for a fresh Mac reading to confirm the renewed quota."}
  $("cards").querySelectorAll("[data-reset]").forEach(el=>{const t=Number(el.dataset.reset);el.textContent=Number.isFinite(t)?fmt(t-now):"Unavailable"});
  $("timeline").innerHTML=items.length?items.map(x=>'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>'+esc(x.name)+'</strong><small>'+esc(x.group)+' · '+new Date(x.reset).toLocaleString()+'</small></div><span class="reset-count '+(x.left<3600000?'warn':'')+'">'+fmt(x.left)+'</span></div>').join(""):'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule returned</strong><small>Check the Antigravity CLI response.</small></div></div>';
 }
