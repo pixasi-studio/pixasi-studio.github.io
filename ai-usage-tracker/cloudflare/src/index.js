@@ -24,6 +24,7 @@ export default {
    return json({ok:true,id,accepted_at:now(),captured_at:body.captured_at});
   }
   if(url.pathname==="/api/usage"&&request.method==="GET"){
+   if(!env.READ_TOKEN||request.headers.get("Authorization")!==`Bearer ${env.READ_TOKEN}`)return json({error:"unauthorized"},401);
    if(!env.DB)return json({version:"3.0",checked_at:now(),providers:[unavailable("Antigravity","Cloud database is not configured.","https://antigravity.google/docs/cli/commands/usage/")],notice:"Cloud collector has not been configured."},503);
    const row=await env.DB.prepare("SELECT captured_at,payload_json FROM usage_snapshots ORDER BY id DESC LIMIT 1").first();
    if(!row)return json({version:"3.0",checked_at:now(),refresh_interval_seconds:300,providers:[unavailable("Antigravity","Waiting for the first authenticated cloud collector run.","https://antigravity.google/docs/cli/commands/usage/")],notice:"No collector snapshot has been received yet."});
@@ -34,6 +35,7 @@ export default {
    return json({...payload,providers,version:"3.0",checked_at:now(),captured_at:row.captured_at,age_seconds:Math.floor(age),stale,refresh_interval_seconds:300,notice:stale?"Last collector snapshot is stale. Values are shown with their original capture timestamp.":"Latest collector snapshot received. Values retain the collector capture timestamp."});
   }
   if(url.pathname==="/api/history"&&request.method==="GET"){
+   if(!env.READ_TOKEN||request.headers.get("Authorization")!==`Bearer ${env.READ_TOKEN}`)return json({error:"unauthorized"},401);
    if(!env.DB)return json({items:[]},503);
    const rows=await env.DB.prepare("SELECT captured_at,payload_json FROM usage_snapshots ORDER BY id DESC LIMIT 100").all();
    return json({items:(rows.results||[]).map(r=>({captured_at:r.captured_at,payload:JSON.parse(r.payload_json)}))});
