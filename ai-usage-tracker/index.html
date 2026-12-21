@@ -38,7 +38,7 @@ async function refresh(){
   const r=await fetch(API,{cache:"no-store",headers:{Authorization:"Bearer "+token}});if(!r.ok)throw new Error("Cloud service returned HTTP "+r.status);
   const data=await r.json();const ag=data.providers?.find(x=>x.provider==="Antigravity");const gm=data.providers?.find(x=>x.provider==="Gemini Apps");
   if(ag)setProvider("ag",ag);if(gm)setProvider("gm",gm);
-  $("headline").textContent="Quota data unavailable";$("summary").textContent=data.notice||"No supported official quota feed is available. No estimates are shown.";
+  $("headline").textContent=data.stale?"Last quota snapshot is stale":(ag?.status==="live"?"Quota snapshot received":"Quota data unavailable");$("summary").textContent=data.notice||"No estimates are shown for unavailable data.";
   $("cloud").textContent="CLOUD REACHABLE";$("lastCheck").textContent="API response checked: "+new Date(data.checked_at||Date.now()).toLocaleString()+" · cloud schedule: every 5 min · provider source timestamps remain unavailable unless supplied by Google."
  }catch(e){$("cloud").textContent="CLOUD ERROR";$("headline").textContent="Cloud service unreachable";$("summary").textContent=e.message;$("lastCheck").textContent="Last attempt: "+new Date().toLocaleString()}
  finally{busy=false}
