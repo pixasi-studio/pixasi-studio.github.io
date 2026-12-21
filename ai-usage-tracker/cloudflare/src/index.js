@@ -30,7 +30,7 @@ export default {
    let payload;try{payload=JSON.parse(row.payload_json)}catch{return json({error:"stored_snapshot_invalid"},500)}
    const age=Math.max(0,Date.now()-Date.parse(row.captured_at));
    const stale=age>10*60*1000;
-   return json({...payload,version:"3.0",checked_at:now(),captured_at:row.captured_at,age_seconds:Math.floor(age),stale,refresh_interval_seconds:300,notice:stale?"Last collector snapshot is stale. Values are shown with their original capture timestamp.":"Latest collector snapshot received. Values retain the collector capture timestamp."});
+   const providers=(payload.providers||[]).map(p=>({...p,status:stale&&p.status==="live"?"stale":p.status,stale}));\n   return json({...payload,providers,version:"3.0",checked_at:now(),captured_at:row.captured_at,age_seconds:Math.floor(age),stale,refresh_interval_seconds:300,notice:stale?"Last collector snapshot is stale. Values are shown with their original capture timestamp.":"Latest collector snapshot received. Values retain the collector capture timestamp."});
   }
   if(url.pathname==="/api/history"&&request.method==="GET"){
    if(!env.DB)return json({items:[]},503);
