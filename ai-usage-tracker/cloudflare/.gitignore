@@ -1,5 +1,6 @@
 .cloud-secrets
 .cloud-ingest-token
+.cloud-read-token
 .dev.vars
 .wrangler/
 node_modules/
