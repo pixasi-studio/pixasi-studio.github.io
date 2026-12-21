@@ -1,17 +1,6 @@
-# AI Usage Tracker 3.0 — iPhone-first cloud monitor
+# AI Usage Tracker 3.0 — Cloudflare API
 
-This version uses official-source-only reporting. It deliberately does **not** invent personal quota percentages or reset timestamps.
-
-## Current provider availability
-
-- **Antigravity:** Google documents personal quota inspection through the signed-in Antigravity app/CLI (including `agy usage --json`). No supported public API for third-party cloud polling of that personal subscription quota is documented.
-- **Gemini Apps subscription:** Google exposes usage limits in Gemini app settings and notifications. No supported public API for reading an individual's remaining subscription quota is documented.
-
-Official references:
-- https://antigravity.google/docs/cli/commands/usage/
-- https://support.google.com/gemini/answer/16275805
-
-Therefore both providers are explicitly labelled **unavailable** in this iPhone-only cloud build until Google offers a supported official data interface. The Worker never reads private account pages, scrapes logged-in sessions, or estimates quota values.
+Cloudflare hosts the dashboard API and stores the latest authenticated collector snapshots in D1. The Google Cloud VM runs the Antigravity CLI collector.
 
 ## Deploy
 
@@ -21,20 +10,28 @@ From this directory:
 bash setup.sh
 ```
 
-This requires a one-time Cloudflare account sign-in and deploy authorization. It deploys the Worker and prints a `workers.dev` URL. No Mac, Tailscale, D1 database, Google credential, or app-specific token is required.
+The script:
+1. Authorizes Wrangler with your Cloudflare account.
+2. Creates a D1 database (or asks you to use its existing ID).
+3. Applies the SQL migrations.
+4. Generates a private ingest token and stores it as a Worker secret.
+5. Deploys the Worker and prints its `workers.dev` URL.
 
-After deployment, set the printed Worker URL in `../index.html` as `API_BASE` (replace the placeholder), then commit the dashboard update to GitHub Pages.
+The local `.cloud-ingest-token` file is ignored by Git. Keep it private; you will need to put the same token in Google Secret Manager for the collector VM.
 
-## Refresh behaviour
-
-- Worker Cron is configured for every five minutes.
-- The iPhone dashboard checks the Worker every five minutes while open and immediately when reopened/foregrounded.
-- iOS may suspend web-app JavaScript while the app is closed or in the background. The page cannot guarantee a background fetch or push notification by itself.
-- A successful cloud check confirms service reachability, **not** provider quota availability.
+After deployment, update `API_BASE` in `../index.html` to the Worker URL and commit the dashboard change to GitHub Pages.
 
 ## API
 
-- GET /api/health
-- GET /api/usage
+- `GET /api/health` — service health.
+- `GET /api/usage` — latest snapshot, collector capture timestamp, age and stale status.
+- `GET /api/history` — last 100 snapshots.
+- `POST /api/ingest` — authenticated snapshot upload; requires `Authorization: Bearer <INGEST_TOKEN>`.
 
-The API returns provider status, checked timestamp, reason for unavailability, and official documentation links. Quota and reset fields remain null.
+The Worker rejects unauthenticated uploads and malformed or implausibly old capture timestamps. Quota bucket percentages and reset timestamps are stored from the CLI payload; the Worker does not calculate or invent them.
+
+## Refresh and freshness
+
+The dashboard requests data every five minutes while open. The Cloudflare Cron schedule is a service heartbeat, not the quota collector. The Google Cloud VM systemd timer performs the actual CLI collection every five minutes. Snapshots older than ten minutes are labelled stale.
+
+iOS may suspend web-app JavaScript in the background; reopening the Home Screen app triggers a new API read.
