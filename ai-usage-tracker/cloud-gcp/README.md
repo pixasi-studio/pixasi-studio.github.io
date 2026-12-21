@@ -26,62 +26,35 @@ Cloud Scheduler is not needed for the VM timer. The systemd timer runs every fiv
 
 ## Deployment outline
 
-### A. Deploy the Cloudflare API
+All initial setup can be done from Google Cloud Shell in a browser; the Mac is not needed.
 
-From `ai-usage-tracker/cloudflare`:
-
-1. Run `npx wrangler login`.
-2. Create a D1 database: `npx wrangler d1 create ai-usage-tracker`.
-3. Copy the returned database ID into `wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
-4. Apply migrations: `npx wrangler d1 migrations apply ai-usage-tracker --remote`.
-5. Generate a random ingest token and store it in a local file that is not committed:
-   `openssl rand -hex 32 > .cloud-ingest-token`
-6. Set the Worker secret: `npx wrangler secret put INGEST_TOKEN < .cloud-ingest-token`.
-7. Deploy: `npx wrangler deploy`.
-8. Keep the token file private. It is needed once to place the same value in Google Secret Manager.
-
-### B. Create the VM
-
-In Google Cloud Shell, set these variables (replace the values):
+### A. Deploy Cloudflare API from Cloud Shell
 
 ```bash
-export PROJECT_ID="YOUR_PROJECT_ID"
+git clone https://github.com/pixasi-studio/pixasi-studio.github.io.git
+cd pixasi-studio.github.io/ai-usage-tracker/cloudflare
+bash setup.sh
+```
+
+The script authorizes Wrangler, creates D1, applies migrations, generates the ingest token, and deploys the Worker. Keep the printed `workers.dev` URL and the private token file `.cloud-ingest-token` in this Cloud Shell session.
+
+### B. Provision Google Cloud VM
+
+From the same Cloud Shell session:
+
+```bash
+cd ../cloud-gcp
+export PROJECT_ID="YOUR_GOOGLE_CLOUD_PROJECT_ID"
+export WORKER_URL="https://YOUR-WORKER.workers.dev"
+export TOKEN_FILE="$(cd ../cloudflare && pwd)/.cloud-ingest-token"
 export REGION="me-central1"
 export ZONE="me-central1-a"
-export VM_NAME="ai-usage-collector"
-export WORKER_URL="https://YOUR-WORKER.workers.dev"
-gcloud config set project "$PROJECT_ID"
-gcloud services enable compute.googleapis.com secretmanager.googleapis.com
+bash deploy-vm.sh
 ```
 
-Create a dedicated VM service identity and grant it access only to the collector token secret:
+The script enables the required Google Cloud APIs, creates a dedicated VM service account, stores the ingest token in Secret Manager, grants that identity access to that one secret, and provisions a persistent Compute Engine VM. The VM startup script retrieves the token using its service identity and writes a root-only environment file. The token itself is not placed in VM metadata.
 
-```bash
-gcloud iam service-accounts create ai-usage-collector
-gcloud secrets create tracker-ingest-token --replication-policy=automatic
-```
-
-Upload the token file created in step A (transfer it securely into Cloud Shell first; do not put its contents in a command or chat):
-
-```bash
-gcloud secrets versions add tracker-ingest-token --data-file=.cloud-ingest-token
-gcloud secrets add-iam-policy-binding tracker-ingest-token \
-  --member="serviceAccount:ai-usage-collector@$PROJECT_ID.iam.gserviceaccount.com" \
-  --role="roles/secretmanager.secretAccessor"
-```
-
-Create a VM with a persistent boot disk:
-
-```bash
-gcloud compute instances create "$VM_NAME" \
-  --zone="$ZONE" --machine-type=e2-small --boot-disk-size=20GB \
-  --service-account="ai-usage-collector@$PROJECT_ID.iam.gserviceaccount.com" \
-  --scopes=https://www.googleapis.com/auth/cloud-platform \
-  --metadata=worker-url="$WORKER_URL",ingest-secret=tracker-ingest-token \
-  --metadata-from-file=startup-script=vm-startup.sh
-```
-
-The VM startup script installs the Linux CLI and collector files, retrieves the ingest token from Secret Manager using the VM service identity, and writes `/etc/ai-usage-tracker.env` with root ownership and mode 0600. Only the Secret Manager secret name is passed in instance metadata; the token itself is not.
+This VM is a continuously running resource and can incur charges. Have the Google Cloud billing account owner review pricing, budgets, and permissions before provisioning. Do not proceed without the account owner's approval.
 
 ### C. Authenticate once on the VM
 
