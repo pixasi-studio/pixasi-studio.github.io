@@ -1,0 +1,34 @@
+name: Build iOS app icon
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ai-usage-tracker/antigravity-icon.svg"
+      - ".github/workflows/build-ai-usage-icon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render-icon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render PNG home-screen icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 180 -h 180 ai-usage-tracker/antigravity-icon.svg > ai-usage-tracker/apple-touch-icon.png
+      - name: Commit icon
+        run: |
+          if git diff --quiet -- ai-usage-tracker/apple-touch-icon.png; then
+            echo "Icon is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ai-usage-tracker/apple-touch-icon.png
+          git commit -m "Generate iOS home-screen icon"
+          git push
