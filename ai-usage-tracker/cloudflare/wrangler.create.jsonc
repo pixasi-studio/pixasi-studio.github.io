@@ -1,0 +1,6 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-usage-tracker-db-bootstrap",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-21"
+}
