@@ -76,7 +76,7 @@ export default {
   },
   async scheduled(controller, env) {
     // Scheduled maintenance only. Never fabricate fresh quota readings.
-    await env.DB.prepare("DELETE FROM usage_snapshots WHERE captured_at < datetime('now','-45 days')").run();
+    await env.DB.prepare("DELETE FROM usage_snapshots WHERE julianday(captured_at) < julianday('now','-45 days')").run();
     await env.DB.prepare("INSERT INTO tracker_meta(key,value) VALUES('last_maintenance',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
       .bind(isoNow()).run();
   }
