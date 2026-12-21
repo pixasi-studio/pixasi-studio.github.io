@@ -59,12 +59,14 @@ echo
 echo "DASHBOARD TOKEN (copy it; it is also stored in your Mac user account):"
 echo "$TOKEN"
 echo
-echo "NEXT: install/open Tailscale on this Mac and your iPhone, sign both into the same account."
-echo "Then run this command in Terminal:"
-echo "tailscale serve --bg http://127.0.0.1:8765"
-echo
-echo "Then run: tailscale serve status"
-echo "Use the displayed https://...ts.net address in your iPhone dashboard."
-echo "The service only listens on 127.0.0.1; Tailscale Serve exposes it only inside your private tailnet."
-echo "Cloudflare snapshot publishing is enabled when a Worker URL and INGEST_TOKEN were provided."
+if [[ -n "$CLOUD_URL" && -n "$CLOUD_TOKEN" ]]; then
+  echo "Cloudflare snapshot publishing is enabled."
+  echo "Tailscale is not required for the iPhone cloud dashboard."
+  echo "Keep this Mac awake and online to publish fresh quota readings every 60 seconds."
+else
+  echo "NEXT: install/open Tailscale on this Mac and your iPhone, sign both into the same account."
+  echo "Then run: tailscale serve --bg http://127.0.0.1:8765"
+  echo "Then run: tailscale serve status and use its https://...ts.net address in the iPhone dashboard."
+  echo "The service only listens on 127.0.0.1; Tailscale Serve exposes it only inside your private tailnet."
+fi
 echo "Cloudflare snapshot publishing is enabled when a Worker URL and INGEST_TOKEN were provided."
