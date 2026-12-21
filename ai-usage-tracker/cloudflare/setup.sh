@@ -10,7 +10,7 @@ echo "== AI Usage Tracker 2.0 / Cloudflare setup =="
 if grep -q 'REPLACE_WITH_D1_DATABASE_ID' wrangler.jsonc; then
   echo "Creating Cloudflare D1 database..."
   set +e
-  OUT="$("${WRANGLER[@]}" d1 create ai-usage-tracker 2>&1)"
+  OUT="$("${WRANGLER[@]}" d1 create ai-usage-tracker --location apac --config wrangler.create.jsonc 2>&1)"
   RC=$?
   set -e
   printf '%s\n' "$OUT"
