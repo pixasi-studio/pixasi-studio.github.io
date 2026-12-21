@@ -51,7 +51,10 @@ dialog{width:min(92vw,480px);max-height:88vh;overflow:auto;background:#111827;co
 <script>
 const $=id=>document.getElementById(id);
 const KEY_ENDPOINT="aiut_endpoint",KEY_TOKEN="aiut_token";
-let endpoint=localStorage.getItem(KEY_ENDPOINT)||"",token=localStorage.getItem(KEY_TOKEN)||"",latest=null,lastUpdated=0,requesting=false;
+const KEY_SNAPSHOT="aiut_last_snapshot_v1";
+let endpoint=localStorage.getItem(KEY_ENDPOINT)||"",token=localStorage.getItem(KEY_TOKEN)||"",latest=null,lastUpdated=0,requesting=false,isCached=false;
+function saveSnapshot(data){try{localStorage.setItem(KEY_SNAPSHOT,JSON.stringify({data,fetchedAt:Date.now()}))}catch(e){console.warn("Could not persist usage snapshot",e)}}
+function loadSnapshot(){try{const raw=localStorage.getItem(KEY_SNAPSHOT);if(!raw)return;const snap=JSON.parse(raw);if(snap&&snap.data&&Array.isArray(snap.data.groups)){lastUpdated=Number(snap.fetchedAt)||0;isCached=true;draw(snap.data,true)}}catch(e){console.warn("Could not restore usage snapshot",e)}}
 $("endpoint").value=endpoint;
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmt(ms){if(ms<=0)return "Reset reached";let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return (d?d+"d ":"")+(h?h+"h ":"")+(m?m+"m ":"")+s+"s"}
@@ -60,14 +63,19 @@ function countdowns(){
  const now=Date.now(),items=[];
  (latest.groups||[]).forEach(g=>(g.buckets||[]).forEach(b=>{const t=Date.parse(b.reset_time||"");if(Number.isFinite(t))items.push({group:g.name,name:b.name,reset:t,left:t-now})}));
  items.sort((a,b)=>a.reset-b.reset);
- if(items.length){$("next").textContent=fmt(items[0].left);$("desc").textContent=items[0].group+" · "+items[0].name+" resets next."}
+ if(items.length){if(items[0].left>0){$("next").textContent=fmt(items[0].left);$("desc").textContent=items[0].group+" · "+items[0].name+" resets next."}else{$("next").textContent="Reset time reached";$("desc").textContent="Waiting for a fresh Mac reading to confirm the renewed quota."}}
  $("timeline").innerHTML=items.length?items.map(x=>'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>'+esc(x.name)+'</strong><small>'+esc(x.group)+' · '+new Date(x.reset).toLocaleString()+'</small></div><span class="reset-count '+(x.left<3600000?'warn':'')+'">'+fmt(x.left)+'</span></div>').join(""):'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule returned</strong><small>Check the Antigravity CLI response.</small></div></div>';
 }
 function draw(data){
  latest=data;lastUpdated=Date.now();const groups=data.groups||[],buckets=groups.flatMap(g=>(g.buckets||[]).map(b=>({...b,group:g.name})));
  $("groupCount").textContent=groups.length+" GROUP"+(groups.length===1?"":"S")+" · "+buckets.length+" WINDOWS";
  $("cards").innerHTML=buckets.length?buckets.map(b=>{const p=Math.max(0,Math.min(100,Number(b.remaining_fraction||0)*100));const t=Date.parse(b.reset_time||"");const left=Number.isFinite(t)?t-Date.now():null;return '<article class="quota"><div class="quota-top"><span class="quota-name">'+esc(b.name)+'</span><span class="percent">'+p.toFixed(0)+'%</span></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="quota-meta"><div class="meta-row"><span>Time to reset</span><b class="'+(left!==null&&left<3600000?'warn':'')+'">'+(left===null?'Unavailable':fmt(left))+'</b></div><div class="meta-row"><span>Reset date</span><b>'+(Number.isFinite(t)?new Date(t).toLocaleString():'Not provided')+'</b></div><div class="meta-row"><span>Quota group</span><b>'+esc(b.group)+'</b></div></div></article>'}).join(""):'<div class="empty" style="grid-column:1/-1"><strong>No quota windows returned</strong>The CLI response did not include any usage buckets.</div>';
- $("lastSync").textContent="UPDATED "+new Date(data.updated_at||Date.now()).toLocaleTimeString();$("status").textContent="● LIVE";$("status").className="status ok";$("source").textContent="ANTIGRAVITY CLI";countdowns();
+ const stamp=lastUpdated||Date.now();
+ $("lastSync").textContent=(cached?"LAST MAC SYNC ":"UPDATED ")+new Date(stamp).toLocaleString();
+ $("status").textContent=cached?"● CACHED":"● LIVE";$("status").className=cached?"status":"status ok";
+ $("source").textContent=cached?"SAVED ON THIS IPHONE":"ANTIGRAVITY CLI";
+ $("connectionHint").textContent=cached?"Showing saved reading · countdowns continue · quota % is not live":"Mac online · latest reading saved on this iPhone";
+ countdowns();
 }
 async function refresh(){
  if(!endpoint||!token){$("status").textContent="SETUP NEEDED";$("status").className="status";return}
