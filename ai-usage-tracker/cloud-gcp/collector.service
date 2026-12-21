@@ -1,0 +1,18 @@
+[Unit]
+Description=AI Usage Tracker Antigravity quota collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=agycollector
+Group=agycollector
+EnvironmentFile=/etc/ai-usage-tracker.env
+Environment=HOME=/home/agycollector
+Environment=PATH=/home/agycollector/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /opt/ai-usage-tracker/ai-usage-tracker/cloud-gcp/collector.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=false
+ReadWritePaths=/home/agycollector /tmp
