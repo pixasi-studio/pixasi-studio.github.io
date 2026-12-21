@@ -77,11 +77,11 @@ gcloud compute instances create "$VM_NAME" \
   --zone="$ZONE" --machine-type=e2-small --boot-disk-size=20GB \
   --service-account="ai-usage-collector@$PROJECT_ID.iam.gserviceaccount.com" \
   --scopes=https://www.googleapis.com/auth/cloud-platform \
-  --metadata=worker-url="$WORKER_URL" \
+  --metadata=worker-url="$WORKER_URL",ingest-secret=tracker-ingest-token \
   --metadata-from-file=startup-script=vm-startup.sh
 ```
 
-The VM startup script installs the Linux CLI and collector files. The Cloudflare ingest token must be made available to `/etc/ai-usage-tracker.env` with owner root and mode 0600. Retrieve it from Secret Manager using the VM service identity; do not store it in instance metadata or a public file.
+The VM startup script installs the Linux CLI and collector files, retrieves the ingest token from Secret Manager using the VM service identity, and writes `/etc/ai-usage-tracker.env` with root ownership and mode 0600. Only the Secret Manager secret name is passed in instance metadata; the token itself is not.
 
 ### C. Authenticate once on the VM
 
