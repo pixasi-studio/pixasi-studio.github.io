@@ -1,65 +1,88 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10131d">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/svg+xml" href="https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg">
 <link rel="apple-touch-icon" sizes="512x512" href="https://antigravity.google/assets/image/brand/antigravity-icon__full-color.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>AI Usage Tracker</title>
+<title>AI Usage · Antigravity Monitor</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0e16;--panel:#151a27;--muted:#9ba6ba;--line:#293247;--text:#f4f6fb;--purple:#a395ff;--green:#65d6a1;--amber:#f6c66a;--red:#ff8585}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#29304c 0,transparent 45%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
-main{max-width:680px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 18px}.eyebrow{font-size:11px;letter-spacing:1.7px;color:var(--muted);font-weight:700}.top h1{font-size:25px;margin:5px 0 0;letter-spacing:-.7px}.status{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:7px 10px;color:var(--muted)}.status.ok{color:var(--green);border-color:#285441}.status.bad{color:var(--red);border-color:#623b43}
-.hero{background:linear-gradient(135deg,#252443,#171c2b 72%);border:1px solid #343653;border-radius:22px;padding:18px;margin-bottom:15px}.hero small{color:#b8b6d9}.hero strong{display:block;font-size:25px;margin:7px 0 4px}.hero p{color:#b8bfd0;font-size:13px;margin:0;line-height:1.45}
-.section{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 10px}.section h2{font-size:17px;margin:0}.section span{font-size:11px;color:var(--muted)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}.cardtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.name{font-weight:700;font-size:15px}.pct{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}.track{height:8px;background:#30384b;border-radius:10px;overflow:hidden;margin:12px 0 10px}.fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#8b7cf6,#b2a7ff)}.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}.ready{color:var(--green)!important}.warn{color:var(--amber)!important}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}.panel h3{margin:0 0 6px;font-size:15px}.sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 12px}.field label{display:block;color:var(--muted);font-size:11px;margin:10px 0 5px}.field input{width:100%;background:#0d111c;color:var(--text);border:1px solid #354057;border-radius:10px;padding:11px;font:inherit}.btn{border:0;border-radius:11px;padding:12px 14px;background:#9b8cff;color:#10101c;font-weight:750;font-size:13px;width:100%;margin-top:12px}.mutebtn{background:#252d40;color:#e4e8f3}.note{font-size:11px;line-height:1.5;color:#8994a9;margin:16px 3px}.footer{text-align:center;color:#6f7b91;font-size:10px;margin-top:24px}.hidden{display:none}
-</style></head><body><main>
-<header class="top"><div><div class="eyebrow">PERSONAL WORKFLOW</div><h1>AI Usage Tracker</h1></div><div class="status" id="status">NOT CONNECTED</div></header>
-<div class="hero"><small>NEXT QUOTA RESET</small><strong id="next">Connect your Mac</strong><p id="desc">Connect securely to your Mac to see live Gemini / Antigravity quota data.</p></div>
-<div class="section"><h2>Live quota usage</h2><span id="updated">NO DATA YET</span></div>
-<div id="cards"><div class="card"><div class="name">Waiting for Mac connection</div><p class="sub">Your Mac agent reads agy usage --json and sends quota data to this private dashboard.</p></div></div>
-<div class="panel"><h3>Connect your Mac</h3><p class="sub">Use the HTTPS address printed by <code>tailscale serve status</code>, plus the dashboard token shown by the Mac installer. Both devices must be signed into the same Tailscale account.</p>
-<div class="field"><label>Mac Tailscale HTTPS address</label><input id="endpoint" type="url" placeholder="https://your-mac.your-tailnet.ts.net" autocapitalize="off" spellcheck="false"></div>
-<div class="field"><label>Dashboard token</label><input id="token" type="password" placeholder="Paste the token from Mac installer" autocomplete="off"></div>
-<button class="btn" id="connect">Connect & save</button><button class="btn mutebtn" id="refresh">Refresh now</button>
-</div>
-<p class="note">Automatic quota reading uses the official Antigravity CLI on your Mac. The Mac must be awake and online. The dashboard refreshes every 60 seconds while open. Tailscale keeps the Mac endpoint private to your devices; the token adds a second check. No Google passwords or API keys are sent to this website.</p>
-<div class="footer">AI USAGE TRACKER · PRIVATE MAC CONNECTION</div></main>
+:root{color-scheme:dark;--bg:#090d18;--surface:#111827;--surface2:#151e30;--line:#26334a;--text:#f4f6ff;--muted:#96a3ba;--purple:#9b8cff;--green:#54d6a0;--amber:#f4bd62;--red:#ff7e88}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% -5%,#29345b 0,transparent 38%),radial-gradient(ellipse at 100% 25%,#1c2540 0,transparent 28%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(12px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 20px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.logo{width:42px;height:42px;object-fit:contain;border-radius:13px;background:#fff;padding:5px}.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#9ca9c2}.top h1{font-size:22px;line-height:1.1;letter-spacing:-.7px;margin:3px 0 0}.top-actions{display:flex;align-items:center;gap:8px}.status{white-space:nowrap;border:1px solid #344158;background:#141d2c;border-radius:99px;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--muted)}.status.ok{color:var(--green);border-color:#245b49}.status.bad{color:var(--red);border-color:#633943}.iconbtn{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#182236;color:var(--text);font-size:18px}
+.hero{position:relative;overflow:hidden;border:1px solid #3a3b67;border-radius:23px;padding:19px;background:linear-gradient(135deg,#25264a 0%,#191e34 58%,#131b2a 100%);box-shadow:0 14px 36px #0003}.hero:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-65px;top:-85px;background:#a395ff1c;filter:blur(3px)}.hero-label{font-size:11px;letter-spacing:1.1px;font-weight:800;color:#b7b9dc}.hero-time{font-size:clamp(30px,8vw,42px);font-weight:850;letter-spacing:-1.5px;line-height:1.15;margin:8px 0 5px;font-variant-numeric:tabular-nums}.hero-sub{font-size:13px;color:#b7c0d3;max-width:90%}.hero-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #ffffff16;margin-top:15px;padding-top:12px;color:#aeb9ce;font-size:11px}.sync-label{color:#d9d6ff;font-weight:700}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:24px 2px 10px}.section-head h2{font-size:17px;letter-spacing:-.3px;margin:0}.section-head span{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quota{background:linear-gradient(160deg,#172136,#111827 72%);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}.quota-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.quota-name{font-size:12px;font-weight:750;color:#dce3f2}.percent{font-size:25px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums}.bar{height:7px;border-radius:9px;background:#303b51;overflow:hidden;margin:11px 0}.bar>i{height:100%;display:block;border-radius:9px;background:linear-gradient(90deg,#8274f4,#b3a8ff)}.quota-meta{display:flex;flex-direction:column;gap:4px}.meta-row{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}.meta-row b{font-size:10px;color:#d8deeb;font-weight:650;text-align:right}.warn{color:var(--amber)!important}.good{color:var(--green)!important}
+.timeline{background:#111827;border:1px solid var(--line);border-radius:18px;padding:4px 15px}.reset-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #26334a}.reset-row:last-child{border:0}.dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--purple);box-shadow:0 0 12px #9b8cff88}.reset-main{min-width:0;flex:1}.reset-main strong{display:block;font-size:12px}.reset-main small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.reset-count{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{border:1px dashed #344158;border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
+.bottomline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#78869e;font-size:10px;margin:18px 2px}.setup-launch{border:1px solid #3a4260;background:#182239;color:#e7eaff;padding:10px 13px;border-radius:12px;font-size:11px;font-weight:800}.setup-launch:active,.iconbtn:active{transform:scale(.98)}
+dialog{width:min(92vw,480px);max-height:88vh;overflow:auto;background:#111827;color:var(--text);border:1px solid #344158;border-radius:22px;padding:0;box-shadow:0 24px 80px #000a}dialog::backdrop{background:#030611c9;backdrop-filter:blur(5px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:18px}.close{background:#202b40;border:0;color:#fff;border-radius:10px;width:34px;height:34px;font-size:19px}.modal-body{padding:16px 18px 20px}.help{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:11px;font-weight:700;color:#aeb9ce;margin-bottom:6px}.inputwrap{display:flex;gap:7px}.field input{width:100%;min-width:0;background:#0a1020;color:var(--text);border:1px solid #35435d;border-radius:12px;padding:13px;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;outline:none}.field input:focus{border-color:#9b8cff;box-shadow:0 0 0 3px #9b8cff22}.reveal{border:1px solid #35435d;background:#202b40;color:#dce3f2;border-radius:11px;padding:0 12px}.btn{width:100%;border:0;border-radius:12px;background:linear-gradient(135deg,#aa9cff,#8978f4);color:#111326;font-weight:850;padding:14px;font-size:13px;margin-top:10px}.btn.secondary{background:#202b40;color:#e1e8f5}.danger{color:#ff9ba3;background:#35202a}.privacy{font-size:10px;line-height:1.5;color:#8491a8;margin:13px 0 0}.hidden{display:none!important}
+@media(max-width:390px){body{padding-left:12px;padding-right:12px}.grid{grid-template-columns:1fr}.quota{padding:13px}.top h1{font-size:20px}.status{font-size:9px;padding:6px 8px}}
+</style>
+</head>
+<body><main>
+<header class="top">
+ <div class="brand"><img class="logo" src="https://antigravity.google/assets/image/brand/antigravity-icon__full-color.png" alt="Antigravity"><div><div class="eyebrow">PERSONAL WORKFLOW</div><h1>Usage Monitor</h1></div></div>
+ <div class="top-actions"><span class="status" id="status">WAITING</span><button class="iconbtn" id="openSetup" aria-label="Connection settings">⚙</button></div>
+</header>
+<section class="hero" aria-live="polite">
+ <div class="hero-label">NEXT QUOTA RESET</div><div class="hero-time" id="next">Waiting for usage data</div><div class="hero-sub" id="desc">Connect your Mac to monitor Antigravity quota and reset windows.</div>
+ <div class="hero-bottom"><span id="lastSync">NO SYNC YET</span><span class="sync-label" id="source">ANTIGRAVITY CLI</span></div>
+</section>
+<div class="section-head"><h2>Quota remaining</h2><span id="groupCount">NO DATA</span></div>
+<div class="grid" id="cards"><div class="empty" style="grid-column:1/-1"><strong>Waiting for your Mac</strong>Usage windows will appear here once the private connection is active.</div></div>
+<div class="section-head"><h2>Upcoming resets</h2><span>LIVE COUNTDOWN</span></div>
+<div class="timeline" id="timeline"><div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule yet</strong><small>Connect your Mac to load reset times.</small></div></div></div>
+<div class="bottomline"><span id="connectionHint">Updates every 60 seconds while open</span><button class="setup-launch" id="setupBottom">CONNECTION SETUP ⚙</button></div>
+</main>
+<dialog id="setupDialog">
+ <div class="modal-head"><h2>Mac connection setup</h2><button class="close" id="closeSetup" aria-label="Close">×</button></div>
+ <div class="modal-body">
+  <p class="help">Your credentials are kept in this browser on this iPhone. They are not displayed on the dashboard. Your Mac must be awake and connected to Tailscale.</p>
+  <div class="field"><label for="endpoint">MAC TAILSCALE HTTPS ADDRESS</label><input id="endpoint" type="url" placeholder="https://your-mac.your-tailnet.ts.net" autocapitalize="off" spellcheck="false"></div>
+  <div class="field"><label for="token">DASHBOARD TOKEN</label><div class="inputwrap"><input id="token" type="password" placeholder="Paste your private dashboard token" autocomplete="off"><button class="reveal" id="reveal" type="button">Show</button></div></div>
+  <button class="btn" id="connect">Save & connect</button>
+  <button class="btn secondary" id="refresh">Sync now</button>
+  <button class="btn secondary danger" id="disconnect">Forget saved connection</button>
+  <p class="privacy">Security: do not share your dashboard token. If you lose it, retrieve it locally from your Mac's AIUsageTracker configuration file. The dashboard never needs your Google password or API key.</p>
+ </div>
+</dialog>
 <script>
 const $=id=>document.getElementById(id);
-let endpoint=localStorage.getItem("aiut_endpoint")||"",token=localStorage.getItem("aiut_token")||"";
-$("endpoint").value=endpoint;$("token").value=token;
-function fmt(ms){if(ms<=0)return "Reset time reached";let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return (d?d+"d ":"")+(h?h+"h ":"")+(m?m+"m ":"")+s+"s"}
-function draw(data){
-  const now=Date.now(), all=[];
-  const groups=data.groups||[];
-  $("cards").innerHTML=groups.map(g=>{
-    const buckets=g.buckets||[];
-    return '<div class="section"><h2>'+esc(g.name)+'</h2><span>FROM ANTIGRAVITY CLI</span></div>'+buckets.map(b=>{
-      const p=Math.max(0,Math.min(100,Number(b.remaining_fraction||0)*100));
-      const t=Date.parse(b.reset_time||"");
-      const left=Number.isFinite(t)?t-now:null;
-      if(left!==null)all.push({name:b.name,group:g.name,left,reset:t});
-      return '<div class="card"><div class="cardtop"><div class="name">'+esc(b.name)+'</div><div class="pct">'+p.toFixed(0)+'%</div></div><div class="track"><div class="fill" style="width:'+p+'%"></div></div><div class="meta"><span>Remaining quota</span><span class="'+(left!==null&&left<=0?'ready':left!==null&&left<3600000?'warn':'')+'">'+(left===null?'Reset unavailable':fmt(left))+'</span></div><div class="meta" style="margin-top:7px"><span>Reset time</span><span>'+ (Number.isFinite(t)?new Date(t).toLocaleString():'Not provided')+'</span></div></div>';
-    }).join("");
-  }).join("")||'<div class="card">No quota groups were returned by agy.</div>';
-  all.sort((a,b)=>a.reset-b.reset);
-  if(all.length){$("next").textContent=all[0].left<=0?"Quota reset reached":fmt(all[0].left);$("desc").textContent=all[0].group+" · "+all[0].name+" resets next."}
-  else{$("next").textContent="No reset data";$("desc").textContent="The CLI did not return reset timestamps."}
-  $("updated").textContent="UPDATED "+new Date(data.updated_at||Date.now()).toLocaleTimeString();
-}
+const KEY_ENDPOINT="aiut_endpoint",KEY_TOKEN="aiut_token";
+let endpoint=localStorage.getItem(KEY_ENDPOINT)||"",token=localStorage.getItem(KEY_TOKEN)||"",latest=null,lastUpdated=0,requesting=false;
+$("endpoint").value=endpoint;
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function refresh(){
-  if(!endpoint||!token){$("status").textContent="NOT CONNECTED";return}
-  $("status").textContent="SYNCING…";$("status").className="status";
-  try{
-    const url=endpoint.replace(/\/+$/,"")+"/api/usage";
-    const r=await fetch(url,{headers:{Authorization:"Bearer "+token},cache:"no-store"});
-    const data=await r.json();if(!r.ok)throw new Error(data.error||"HTTP "+r.status);
-    draw(data);$("status").textContent="● LIVE";$("status").className="status ok";
-  }catch(e){$("status").textContent="OFFLINE";$("status").className="status bad";$("desc").textContent="Could not reach your Mac: "+e.message+". Check that the Mac is awake, Tailscale is connected and the endpoint/token are correct."}
+function fmt(ms){if(ms<=0)return "Reset reached";let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return (d?d+"d ":"")+(h?h+"h ":"")+(m?m+"m ":"")+s+"s"}
+function countdowns(){
+ if(!latest)return;
+ const now=Date.now(),items=[];
+ (latest.groups||[]).forEach(g=>(g.buckets||[]).forEach(b=>{const t=Date.parse(b.reset_time||"");if(Number.isFinite(t))items.push({group:g.name,name:b.name,reset:t,left:t-now})}));
+ items.sort((a,b)=>a.reset-b.reset);
+ if(items.length){$("next").textContent=fmt(items[0].left);$("desc").textContent=items[0].group+" · "+items[0].name+" resets next."}
+ $("timeline").innerHTML=items.length?items.map(x=>'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>'+esc(x.name)+'</strong><small>'+esc(x.group)+' · '+new Date(x.reset).toLocaleString()+'</small></div><span class="reset-count '+(x.left<3600000?'warn':'')+'">'+fmt(x.left)+'</span></div>').join(""):'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule returned</strong><small>Check the Antigravity CLI response.</small></div></div>';
 }
-$("connect").onclick=()=>{endpoint=$("endpoint").value.trim();token=$("token").value.trim();if(!/^https:\/\//i.test(endpoint)){alert("Enter the HTTPS address shown by Tailscale Serve.");return}if(!token){alert("Paste the dashboard token from the Mac installer.");return}localStorage.setItem("aiut_endpoint",endpoint);localStorage.setItem("aiut_token",token);refresh()};
+function draw(data){
+ latest=data;lastUpdated=Date.now();const groups=data.groups||[],buckets=groups.flatMap(g=>(g.buckets||[]).map(b=>({...b,group:g.name})));
+ $("groupCount").textContent=groups.length+" GROUP"+(groups.length===1?"":"S")+" · "+buckets.length+" WINDOWS";
+ $("cards").innerHTML=buckets.length?buckets.map(b=>{const p=Math.max(0,Math.min(100,Number(b.remaining_fraction||0)*100));const t=Date.parse(b.reset_time||"");const left=Number.isFinite(t)?t-Date.now():null;return '<article class="quota"><div class="quota-top"><span class="quota-name">'+esc(b.name)+'</span><span class="percent">'+p.toFixed(0)+'%</span></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="quota-meta"><div class="meta-row"><span>Time to reset</span><b class="'+(left!==null&&left<3600000?'warn':'')+'">'+(left===null?'Unavailable':fmt(left))+'</b></div><div class="meta-row"><span>Reset date</span><b>'+(Number.isFinite(t)?new Date(t).toLocaleString():'Not provided')+'</b></div><div class="meta-row"><span>Quota group</span><b>'+esc(b.group)+'</b></div></div></article>'}).join(""):'<div class="empty" style="grid-column:1/-1"><strong>No quota windows returned</strong>The CLI response did not include any usage buckets.</div>';
+ $("lastSync").textContent="UPDATED "+new Date(data.updated_at||Date.now()).toLocaleTimeString();$("status").textContent="● LIVE";$("status").className="status ok";$("source").textContent="ANTIGRAVITY CLI";countdowns();
+}
+async function refresh(){
+ if(!endpoint||!token){$("status").textContent="SETUP NEEDED";$("status").className="status";return}
+ if(requesting)return;requesting=true;$("status").textContent="SYNCING";$("status").className="status";
+ try{const r=await fetch(endpoint.replace(/\/+$/,"")+"/api/usage",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await r.json();if(!r.ok)throw new Error(data.error||"HTTP "+r.status);draw(data);$("connectionHint").textContent="Mac connection active · auto-sync every 60 seconds"}
+ catch(e){$("status").textContent="OFFLINE";$("status").className="status bad";$("desc").textContent="Unable to reach Mac: "+e.message;$("connectionHint").textContent="Check Mac power and Tailscale connection"}
+ finally{requesting=false}
+}
+function openSetup(){ $("endpoint").value=endpoint;$("token").value=token;$("setupDialog").showModal() }
+$("openSetup").onclick=openSetup;$("setupBottom").onclick=openSetup;$("closeSetup").onclick=()=>$("setupDialog").close();
+$("reveal").onclick=()=>{const p=$("token");p.type=p.type==="password"?"text":"password";$("reveal").textContent=p.type==="password"?"Show":"Hide"};
+$("connect").onclick=()=>{const e=$("endpoint").value.trim().replace(/\/+$/,""),t=$("token").value.trim();if(!/^https:\/\//i.test(e)){alert("Enter the HTTPS address shown by tailscale serve status.");return}if(!t){alert("Enter your private dashboard token.");return}endpoint=e;token=t;localStorage.setItem(KEY_ENDPOINT,e);localStorage.setItem(KEY_TOKEN,t);$("setupDialog").close();refresh()};
 $("refresh").onclick=refresh;
-if(endpoint&&token)refresh();
-setInterval(()=>{if(endpoint&&token)refresh()},60000);
-</script></body></html>
+$("disconnect").onclick=()=>{if(!confirm("Forget the saved Mac address and token on this iPhone?"))return;localStorage.removeItem(KEY_ENDPOINT);localStorage.removeItem(KEY_TOKEN);endpoint="";token="";latest=null;$("setupDialog").close();$("status").textContent="SETUP NEEDED";$("status").className="status";$("next").textContent="Waiting for usage data";$("desc").textContent="Connect your Mac to monitor Antigravity quota and reset windows.";$("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><strong>Connection removed</strong>Open Connection Setup to reconnect your Mac.</div>'};
+if(endpoint&&token)refresh();else $("status").textContent="SETUP NEEDED";
+setInterval(()=>{if(endpoint&&token)refresh()},60000);setInterval(countdowns,1000);
+</script>
+</body></html>
