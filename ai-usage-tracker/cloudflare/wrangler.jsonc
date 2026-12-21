@@ -4,11 +4,5 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-21",
   "workers_dev": true,
-  "triggers": { "crons": ["*/15 * * * *"] },
-  "d1_databases": [{
-    "binding": "DB",
-    "database_name": "ai-usage-tracker",
-    "database_id": "REPLACE_WITH_D1_DATABASE_ID",
-    "migrations_dir": "migrations"
-  }]
+  "triggers": { "crons": ["*/5 * * * *"] }
 }
