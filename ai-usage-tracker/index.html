@@ -114,8 +114,9 @@ $("connect").onclick=()=>{
 };
 $("refresh").onclick=refresh;
 $("disconnect").onclick=()=>{if(!confirm("Forget the saved Mac address and token on this iPhone?"))return;localStorage.removeItem(KEY_ENDPOINT);localStorage.removeItem(KEY_TOKEN);localStorage.removeItem(KEY_CLOUD_URL);localStorage.removeItem(KEY_CLOUD_TOKEN);endpoint="";token="";cloudEndpoint="";cloudToken="";latest=null;$("setupDialog").close();$("status").textContent="SETUP NEEDED";$("status").className="status";$("next").textContent="Waiting for usage data";$("desc").textContent="Connect your Mac to monitor Antigravity quota and reset windows.";$("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><strong>Connection removed</strong>Open Connection Setup to reconnect your Mac.</div>'};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 loadSnapshot();
-if(endpoint&&token)refresh();else if(!latest)$("status").textContent="SETUP NEEDED";
+if((cloudEndpoint&&cloudToken)||(endpoint&&token))refresh();else if(!latest)$("status").textContent="SETUP NEEDED";
 setInterval(()=>{if(endpoint&&token)refresh()},60000);setInterval(countdowns,1000);
 </script>
 </body></html>
