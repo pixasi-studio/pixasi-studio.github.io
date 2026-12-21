@@ -21,6 +21,8 @@ PY
 npx --yes wrangler@latest d1 migrations apply ai-usage-tracker --remote
 if [[ ! -f .cloud-ingest-token ]]; then openssl rand -hex 32 > .cloud-ingest-token; chmod 600 .cloud-ingest-token; fi
 npx --yes wrangler@latest secret put INGEST_TOKEN < .cloud-ingest-token
+if [[ ! -f .cloud-read-token ]]; then openssl rand -hex 32 > .cloud-read-token; chmod 600 .cloud-read-token; fi
+npx --yes wrangler@latest secret put READ_TOKEN < .cloud-read-token
 npx --yes wrangler@latest deploy
 echo
 echo "Cloudflare Worker deployed. Save its workers.dev URL."
