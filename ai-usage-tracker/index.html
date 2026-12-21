@@ -17,7 +17,7 @@ main{max-width:680px;margin:auto}.top{display:flex;justify-content:space-between
 <div class="actions"><button class="btn" id="refresh">REFRESH NOW</button><button class="btn secondary" id="setup">ADD TO HOME SCREEN</button></div>
 <p class="note" id="lastCheck">No cloud check yet.</p><p class="note">Refresh target: every 5 minutes while the dashboard is open. iOS may suspend background web-app activity; reopening the Home Screen app checks again. Cloud availability does not mean quota access is supported.</p>
 </main><script>
-const API="./api/usage";const $=id=>document.getElementById(id);let busy=false;
+const API_BASE="https://SET-YOUR-CLOUDFLARE-WORKER-URL-HERE";const API=API_BASE+"/api/usage";const $=id=>document.getElementById(id);let busy=false;
 function setProvider(prefix,p){$(prefix+"State").textContent=(p.status||"unavailable").toUpperCase();$(prefix+"Reason").textContent=p.reason||"No official data source is currently available."}
 async function refresh(){
  if(busy)return;busy=true;$("cloud").textContent="CHECKING";
