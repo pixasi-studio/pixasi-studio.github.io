@@ -8,10 +8,10 @@
   "theme_color": "#10131d",
   "icons": [
     {
-      "src": "./antigravity-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "https://antigravity.google/assets/image/brand/antigravity-icon__full-color.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
