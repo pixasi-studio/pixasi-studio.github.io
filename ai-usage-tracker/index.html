@@ -45,6 +45,8 @@ async function refresh(){
 }
 $("refresh").addEventListener("click",refresh);
 $("setup").addEventListener("click",()=>{alert("In Safari, use Share → Add to Home Screen.");});
-const savedToken=localStorage.getItem("aiUsageTrackerReadToken");if(savedToken)$("readToken").placeholder="Token saved on this device";\n$("saveToken").addEventListener("click",()=>{const value=$("readToken").value.trim();if(!value){$("summary").textContent="Paste the read token first.";return}localStorage.setItem("aiUsageTrackerReadToken",value);$("readToken").value="";$("readToken").placeholder="Token saved on this device";refresh()});\nrefresh();setInterval(refresh,300000);
+const savedToken=localStorage.getItem("aiUsageTrackerReadToken");if(savedToken)$("readToken").placeholder="Token saved on this device";
+$("saveToken").addEventListener("click",()=>{const value=$("readToken").value.trim();if(!value){$("summary").textContent="Paste the read token first.";return}localStorage.setItem("aiUsageTrackerReadToken",value);$("readToken").value="";$("readToken").placeholder="Token saved on this device";refresh()});
+refresh();setInterval(refresh,300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 </script></body></html>
