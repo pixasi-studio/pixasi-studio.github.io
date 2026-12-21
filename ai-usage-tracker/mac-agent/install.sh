@@ -20,7 +20,7 @@ cp "$HERE/usage_server.py" "$APP/usage_server.py"
 TOKEN="$("$PYTHON_PATH" -c 'import secrets; print(secrets.token_urlsafe(32))')"
 echo
 read -r -p "Cloudflare Worker URL (leave blank for local-only mode): " CLOUD_URL
-CLOUD_URL="${CLOUD_URL%/}"
+CLOUD_URL="$(printf '%s' "$CLOUD_URL" | sed 's:/*$::')"
 CLOUD_TOKEN=""
 if [[ -n "$CLOUD_URL" ]]; then
   read -r -s -p "Cloudflare INGEST_TOKEN: " CLOUD_TOKEN
@@ -66,4 +66,5 @@ echo
 echo "Then run: tailscale serve status"
 echo "Use the displayed https://...ts.net address in your iPhone dashboard."
 echo "The service only listens on 127.0.0.1; Tailscale Serve exposes it only inside your private tailnet."
+echo "Cloudflare snapshot publishing is enabled when a Worker URL and INGEST_TOKEN were provided."
 echo "Cloudflare snapshot publishing is enabled when a Worker URL and INGEST_TOKEN were provided."
