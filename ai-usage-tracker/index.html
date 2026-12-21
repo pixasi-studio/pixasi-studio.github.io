@@ -1,122 +1,37 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<link rel="icon" type="image/svg+xml" href="https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg">
-<link rel="apple-touch-icon" sizes="512x512" href="https://antigravity.google/assets/image/brand/antigravity-icon__full-color.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<title>AI Usage · Antigravity Monitor</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e1b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest"><title>AI Usage · Cloud Monitor</title>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--surface:#111827;--surface2:#151e30;--line:#26334a;--text:#f4f6ff;--muted:#96a3ba;--purple:#9b8cff;--green:#54d6a0;--amber:#f4bd62;--red:#ff7e88}
-*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% -5%,#29345b 0,transparent 38%),radial-gradient(ellipse at 100% 25%,#1c2540 0,transparent 28%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(12px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
-main{max-width:720px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 20px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.logo{width:42px;height:42px;object-fit:contain;border-radius:13px;background:#fff;padding:5px}.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#9ca9c2}.top h1{font-size:22px;line-height:1.1;letter-spacing:-.7px;margin:3px 0 0}.top-actions{display:flex;align-items:center;gap:8px}.status{white-space:nowrap;border:1px solid #344158;background:#141d2c;border-radius:99px;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--muted)}.status.ok{color:var(--green);border-color:#245b49}.status.bad{color:var(--red);border-color:#633943}.iconbtn{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#182236;color:var(--text);font-size:18px}
-.hero{position:relative;overflow:hidden;border:1px solid #3a3b67;border-radius:23px;padding:19px;background:linear-gradient(135deg,#25264a 0%,#191e34 58%,#131b2a 100%);box-shadow:0 14px 36px #0003}.hero:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-65px;top:-85px;background:#a395ff1c;filter:blur(3px)}.hero-label{font-size:11px;letter-spacing:1.1px;font-weight:800;color:#b7b9dc}.hero-time{font-size:clamp(30px,8vw,42px);font-weight:850;letter-spacing:-1.5px;line-height:1.15;margin:8px 0 5px;font-variant-numeric:tabular-nums}.hero-sub{font-size:13px;color:#b7c0d3;max-width:90%}.hero-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #ffffff16;margin-top:15px;padding-top:12px;color:#aeb9ce;font-size:11px}.sync-label{color:#d9d6ff;font-weight:700}
-.section-head{display:flex;justify-content:space-between;align-items:end;margin:24px 2px 10px}.section-head h2{font-size:17px;letter-spacing:-.3px;margin:0}.section-head span{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quota{background:linear-gradient(160deg,#172136,#111827 72%);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}.quota-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.quota-name{font-size:12px;font-weight:750;color:#dce3f2}.percent{font-size:25px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums}.bar{height:7px;border-radius:9px;background:#303b51;overflow:hidden;margin:11px 0}.bar>i{height:100%;display:block;border-radius:9px;background:linear-gradient(90deg,#8274f4,#b3a8ff)}.quota-meta{display:flex;flex-direction:column;gap:4px}.meta-row{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}.meta-row b{font-size:10px;color:#d8deeb;font-weight:650;text-align:right}.warn{color:var(--amber)!important}.good{color:var(--green)!important}
-.timeline{background:#111827;border:1px solid var(--line);border-radius:18px;padding:4px 15px}.reset-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #26334a}.reset-row:last-child{border:0}.dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--purple);box-shadow:0 0 12px #9b8cff88}.reset-main{min-width:0;flex:1}.reset-main strong{display:block;font-size:12px}.reset-main small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.reset-count{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.empty{border:1px dashed #344158;border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
-.bottomline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#78869e;font-size:10px;margin:18px 2px}.setup-launch{border:1px solid #3a4260;background:#182239;color:#e7eaff;padding:10px 13px;border-radius:12px;font-size:11px;font-weight:800}.setup-launch:active,.iconbtn:active{transform:scale(.98)}
-dialog{width:min(92vw,480px);max-height:88vh;overflow:auto;background:#111827;color:var(--text);border:1px solid #344158;border-radius:22px;padding:0;box-shadow:0 24px 80px #000a}dialog::backdrop{background:#030611c9;backdrop-filter:blur(5px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:18px}.close{background:#202b40;border:0;color:#fff;border-radius:10px;width:34px;height:34px;font-size:19px}.modal-body{padding:16px 18px 20px}.help{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:11px;font-weight:700;color:#aeb9ce;margin-bottom:6px}.inputwrap{display:flex;gap:7px}.field input{width:100%;min-width:0;background:#0a1020;color:var(--text);border:1px solid #35435d;border-radius:12px;padding:13px;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;outline:none}.field input:focus{border-color:#9b8cff;box-shadow:0 0 0 3px #9b8cff22}.reveal{border:1px solid #35435d;background:#202b40;color:#dce3f2;border-radius:11px;padding:0 12px}.btn{width:100%;border:0;border-radius:12px;background:linear-gradient(135deg,#aa9cff,#8978f4);color:#111326;font-weight:850;padding:14px;font-size:13px;margin-top:10px}.btn.secondary{background:#202b40;color:#e1e8f5}.danger{color:#ff9ba3;background:#35202a}.privacy{font-size:10px;line-height:1.5;color:#8491a8;margin:13px 0 0}.hidden{display:none!important}
-@media(max-width:390px){body{padding-left:12px;padding-right:12px}.grid{grid-template-columns:1fr}.quota{padding:13px}.top h1{font-size:20px}.status{font-size:9px;padding:6px 8px}}
-</style>
-</head>
-<body><main>
-<header class="top">
- <div class="brand"><img class="logo" src="https://antigravity.google/assets/image/brand/antigravity-icon__full-color.png" alt="Antigravity"><div><div class="eyebrow">PERSONAL WORKFLOW</div><h1>Usage Monitor</h1></div></div>
- <div class="top-actions"><span class="status" id="status">WAITING</span><button class="iconbtn" id="openSetup" aria-label="Connection settings">⚙</button></div>
-</header>
-<section class="hero" aria-live="polite">
- <div class="hero-label">NEXT QUOTA RESET</div><div class="hero-time" id="next">Waiting for usage data</div><div class="hero-sub" id="desc">Connect your Mac to monitor Antigravity quota and reset windows.</div>
- <div class="hero-bottom"><span id="lastSync">NO SYNC YET</span><span class="sync-label" id="source">ANTIGRAVITY CLI</span></div>
-</section>
-<div class="section-head"><h2>Quota remaining</h2><span id="groupCount">NO DATA</span></div>
-<div class="grid" id="cards"><div class="empty" style="grid-column:1/-1"><strong>Waiting for your Mac</strong>Usage windows will appear here once the private connection is active.</div></div>
-<div class="section-head"><h2>Upcoming resets</h2><span>LIVE COUNTDOWN</span></div>
-<div class="timeline" id="timeline"><div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule yet</strong><small>Connect your Mac to load reset times.</small></div></div></div>
-<div class="bottomline"><span id="connectionHint">Updates every 60 seconds while open</span><button class="setup-launch" id="setupBottom">CONNECTION SETUP ⚙</button></div>
-</main>
-<dialog id="setupDialog">
- <div class="modal-head"><h2>Mac connection setup</h2><button class="close" id="closeSetup" aria-label="Close">×</button></div>
- <div class="modal-body">
-  <p class="help">Cloud mode keeps the last verified reading available even when your Mac is off. The Mac must be awake only to publish a new Antigravity quota reading. Credentials stay in this browser on this iPhone.</p>
-  <div class="field"><label for="cloudEndpoint">CLOUDFLARE WORKER URL</label><input id="cloudEndpoint" type="url" placeholder="https://ai-usage-tracker-cloud.your-subdomain.workers.dev" autocapitalize="off" spellcheck="false"></div>
-  <div class="field"><label for="cloudToken">CLOUDFLARE READ TOKEN</label><div class="inputwrap"><input id="cloudToken" type="password" placeholder="Paste your private READ_TOKEN" autocomplete="off"><button class="reveal" id="revealCloud" type="button">Show</button></div></div>
-  <div class="field"><label for="endpoint">MAC TAILSCALE HTTPS ADDRESS (OPTIONAL DIRECT MODE)</label><input id="endpoint" type="url" placeholder="https://your-mac.your-tailnet.ts.net" autocapitalize="off" spellcheck="false"></div>
-  <div class="field"><label for="token">DASHBOARD TOKEN</label><div class="inputwrap"><input id="token" type="password" placeholder="Paste your private dashboard token" autocomplete="off"><button class="reveal" id="reveal" type="button">Show</button></div></div>
-  <button class="btn" id="connect">Save & connect</button>
-  <button class="btn secondary" id="refresh">Sync now</button>
-  <button class="btn secondary danger" id="disconnect">Forget saved connection</button>
-  <p class="privacy">Security: do not share your dashboard token. If you lose it, retrieve it locally from your Mac's AIUsageTracker configuration file. The dashboard never needs your Google password or API key.</p>
- </div>
-</dialog>
-<script>
-const $=id=>document.getElementById(id);
-const KEY_ENDPOINT="aiut_endpoint",KEY_TOKEN="aiut_token";
-const KEY_CLOUD_URL="aiut_cloud_url",KEY_CLOUD_TOKEN="aiut_cloud_token";
-const KEY_SNAPSHOT="aiut_last_snapshot_v1";
-let endpoint=localStorage.getItem(KEY_ENDPOINT)||"",token=localStorage.getItem(KEY_TOKEN)||"",cloudEndpoint=localStorage.getItem(KEY_CLOUD_URL)||"",cloudToken=localStorage.getItem(KEY_CLOUD_TOKEN)||"",latest=null,lastUpdated=0,requesting=false,isCached=false;
-function saveSnapshot(data){try{localStorage.setItem(KEY_SNAPSHOT,JSON.stringify({data,fetchedAt:Date.now()}))}catch(e){console.warn("Could not persist usage snapshot",e)}}
-function loadSnapshot(){try{const raw=localStorage.getItem(KEY_SNAPSHOT);if(!raw)return;const snap=JSON.parse(raw);if(snap&&snap.data&&Array.isArray(snap.data.groups)){lastUpdated=Number(snap.fetchedAt)||0;isCached=true;draw(snap.data,true)}}catch(e){console.warn("Could not restore usage snapshot",e)}}
-$("endpoint").value=endpoint;
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function fmt(ms){if(ms<=0)return "Reset reached";let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return (d?d+"d ":"")+(h?h+"h ":"")+(m?m+"m ":"")+s+"s"}
-function countdowns(){
- if(!latest)return;
- const now=Date.now(),items=[];
- (latest.groups||[]).forEach(g=>(g.buckets||[]).forEach(b=>{const t=Date.parse(b.reset_time||"");if(Number.isFinite(t))items.push({group:g.name,name:b.name,reset:t,left:t-now})}));
- items.sort((a,b)=>a.reset-b.reset);
- const upcoming=items.filter(x=>x.left>0);
- if(upcoming.length){$("next").textContent=fmt(upcoming[0].left);$("desc").textContent=upcoming[0].group+" · "+upcoming[0].name+" resets next."}
- else if(items.length){$("next").textContent="Reset time reached";$("desc").textContent="Waiting for a fresh Mac reading to confirm the renewed quota."}
- $("cards").querySelectorAll("[data-reset]").forEach(el=>{const t=Number(el.dataset.reset);el.textContent=Number.isFinite(t)?fmt(t-now):"Unavailable"});
- $("timeline").innerHTML=items.length?items.map(x=>'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>'+esc(x.name)+'</strong><small>'+esc(x.group)+' · '+new Date(x.reset).toLocaleString()+'</small></div><span class="reset-count '+(x.left<3600000?'warn':'')+'">'+fmt(x.left)+'</span></div>').join(""):'<div class="reset-row"><span class="dot"></span><div class="reset-main"><strong>No reset schedule returned</strong><small>Check the Antigravity CLI response.</small></div></div>';
-}
-function draw(data,cached=false){
- latest=data;isCached=cached;const cloudState=data.cloud?.status;const stale=cached||cloudState==="stale";if(data.cloud?.last_seen)lastUpdated=Date.parse(data.cloud.last_seen)||lastUpdated;const groups=data.groups||[],buckets=groups.flatMap(g=>(g.buckets||[]).map(b=>({...b,group:g.name})));
- $("groupCount").textContent=groups.length+" GROUP"+(groups.length===1?"":"S")+" · "+buckets.length+" WINDOWS";
- $("cards").innerHTML=buckets.length?buckets.map(b=>{const p=Math.max(0,Math.min(100,Number(b.remaining_fraction||0)*100));const t=Date.parse(b.reset_time||"");const left=Number.isFinite(t)?t-Date.now():null;return '<article class="quota"><div class="quota-top"><span class="quota-name">'+esc(b.name)+'</span><span class="percent">'+p.toFixed(0)+'%</span></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="quota-meta"><div class="meta-row"><span>Time to reset</span><b data-reset="'+(Number.isFinite(t)?t:'')+'" class="'+(left!==null&&left<3600000?'warn':'')+'">'+(left===null?'Unavailable':fmt(left))+'</b></div><div class="meta-row"><span>Reset date</span><b>'+(Number.isFinite(t)?new Date(t).toLocaleString():'Not provided')+'</b></div><div class="meta-row"><span>Quota group</span><b>'+esc(b.group)+'</b></div></div></article>'}).join(""):'<div class="empty" style="grid-column:1/-1"><strong>No quota windows returned</strong>The CLI response did not include any usage buckets.</div>';
- const stamp=lastUpdated||Date.now();
- $("lastSync").textContent=(stale?"LAST VERIFIED ":"LAST SYNC ")+new Date(stamp).toLocaleString();
- $("status").textContent=stale?"● CLOUD STALE":(cloudState==="live"?"● CLOUD LIVE":(cached?"● CACHED":"● LIVE"));$("status").className=stale?"status bad":"status ok";
- $("source").textContent=cloudState?"CLOUDFLARE · VERIFIED SNAPSHOT":(cached?"SAVED ON THIS IPHONE":"ANTIGRAVITY CLI");
- $("connectionHint").textContent=stale?"Last verified quota shown · countdowns continue · percentage is not live":(cloudState==="live"?"Cloud synced from Mac · snapshot stored remotely":"Mac online · latest reading saved on this iPhone");
- countdowns();
-}
+:root{color-scheme:dark;--bg:#090e1b;--panel:#121b2c;--line:#26354d;--text:#f3f6ff;--muted:#9aa9bf;--purple:#a99aff;--amber:#f5c36d;--red:#ff929b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% -10%,#2b3159,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--purple);font-weight:800}.top h1{font-size:25px;letter-spacing:-.8px;margin:2px 0}.pill{font-size:10px;padding:6px 10px;border:1px solid #685b91;border-radius:30px;color:#d8ceff;font-weight:800}
+.hero{padding:20px;border:1px solid #4b4772;border-radius:22px;background:linear-gradient(140deg,#282749,#171e32 70%);margin-bottom:20px}.hero h2{font-size:13px;color:#c9c5eb;margin:0}.big{font-size:32px;font-weight:850;letter-spacing:-1px;margin:8px 0}.hero p{font-size:12px;color:#c0c6d6;margin:0}.section{font-size:17px;margin:22px 2px 10px}.provider{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}.provider-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.name{font-size:16px;font-weight:800}.state{font-size:10px;letter-spacing:.6px;font-weight:850;color:var(--amber);border:1px solid #715b32;padding:5px 8px;border-radius:20px}.value{font-size:27px;font-weight:850;color:#818da2;margin:13px 0 2px}.hint{font-size:12px;color:var(--muted)}.foot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:11px;margin-top:14px;font-size:10px;color:var(--muted)}a{color:#c4baff;text-decoration:none;font-weight:700}.actions{display:flex;gap:9px;margin-top:20px}.btn{flex:1;background:#a99aff;color:#111528;border:0;border-radius:12px;padding:13px;font-size:12px;font-weight:850}.btn.secondary{background:#1a263b;color:#e7edfa;border:1px solid var(--line)}.note{font-size:11px;color:var(--muted);margin:16px 2px}.timestamp{font-variant-numeric:tabular-nums}.error{color:var(--red)}@media(max-width:380px){.big{font-size:28px}.provider{padding:14px}}
+</style></head><body><main>
+<header class="top"><div><div class="eyebrow">PERSONAL AI CONTROL</div><h1>Usage Monitor</h1></div><span class="pill" id="cloud">CLOUD CHECK</span></header>
+<section class="hero"><h2>OFFICIAL DATA CONNECTION</h2><div class="big" id="headline">Checking availability…</div><p id="summary">The dashboard checks supported provider sources. It never estimates missing quota values.</p></section>
+<h2 class="section">Provider status</h2>
+<section class="provider"><div class="provider-head"><span class="name">Google Antigravity</span><span class="state" id="agState">CHECKING</span></div><div class="value">— <span style="font-size:13px">remaining</span></div><div class="hint" id="agReason">Waiting for official source status.</div><div class="foot"><span>Reset time: <b>Unavailable</b></span><a href="https://antigravity.google/docs/cli/commands/usage/" target="_blank" rel="noopener">Official quota docs ↗</a></div></section>
+<section class="provider"><div class="provider-head"><span class="name">Gemini Apps</span><span class="state" id="gmState">CHECKING</span></div><div class="value">— <span style="font-size:13px">remaining</span></div><div class="hint" id="gmReason">Waiting for official source status.</div><div class="foot"><span>Reset time: <b>Unavailable</b></span><a href="https://support.google.com/gemini/answer/16275805" target="_blank" rel="noopener">Official usage help ↗</a></div></section>
+<div class="actions"><button class="btn" id="refresh">REFRESH NOW</button><button class="btn secondary" id="setup">ADD TO HOME SCREEN</button></div>
+<p class="note" id="lastCheck">No cloud check yet.</p><p class="note">Refresh target: every 5 minutes while the dashboard is open. iOS may suspend background web-app activity; reopening the Home Screen app checks again. Cloud availability does not mean quota access is supported.</p>
+</main><script>
+const API="./api/usage";const $=id=>document.getElementById(id);let busy=false;
+function setProvider(prefix,p){$(prefix+"State").textContent=(p.status||"unavailable").toUpperCase();$(prefix+"Reason").textContent=p.reason||"No official data source is currently available."}
 async function refresh(){
- const useCloud=!!(cloudEndpoint&&cloudToken),base=useCloud?cloudEndpoint:endpoint,auth=useCloud?cloudToken:token;
- if(!base||!auth){$("status").textContent="SETUP NEEDED";$("status").className="status";return}
- if(requesting)return;requesting=true;$("status").textContent="SYNCING";$("status").className="status";
+ if(busy)return;busy=true;$("cloud").textContent="CHECKING";
  try{
-  const r=await fetch(base.replace(/\/+$/,"")+"/api/usage",{headers:{Authorization:"Bearer "+auth},cache:"no-store"});
-  const data=await r.json();if(!r.ok)throw new Error(data.error||"HTTP "+r.status);
-  lastUpdated=Date.parse(data.cloud?.last_seen||data.updated_at||"")||Date.now();saveSnapshot(data);draw(data,false);
- }catch(e){
-  if(latest){draw(latest,true);$("status").textContent=useCloud?"● CLOUD UNREACHABLE":"● MAC OFFLINE";$("status").className="status bad";$("connectionHint").textContent="Showing last saved verified reading · "+e.message}
-  else{$("status").textContent="OFFLINE";$("status").className="status bad";$("desc").textContent="Unable to reach usage source: "+e.message;$("connectionHint").textContent="Check the Cloudflare Worker or Mac connection"}
- }finally{requesting=false}
+  const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw new Error("Cloud service returned HTTP "+r.status);
+  const data=await r.json();const ag=data.providers?.find(x=>x.provider==="Antigravity");const gm=data.providers?.find(x=>x.provider==="Gemini Apps");
+  if(ag)setProvider("ag",ag);if(gm)setProvider("gm",gm);
+  $("headline").textContent="Quota data unavailable";$("summary").textContent=data.notice||"No supported official quota feed is available. No estimates are shown.";
+  $("cloud").textContent="CLOUD REACHABLE";$("lastCheck").textContent="Cloud checked: "+new Date(data.checked_at||Date.now()).toLocaleString()+" · scheduled heartbeat: 5 min";
+ }catch(e){$("cloud").textContent="CLOUD ERROR";$("headline").textContent="Cloud service unreachable";$("summary").textContent=e.message;$("lastCheck").textContent="Last attempt: "+new Date().toLocaleString()}
+ finally{busy=false}
 }
-function openSetup(){ $("endpoint").value=endpoint;$("token").value=token;$("cloudEndpoint").value=cloudEndpoint;$("cloudToken").value=cloudToken;$("setupDialog").showModal() }
-$("openSetup").onclick=openSetup;$("setupBottom").onclick=openSetup;$("closeSetup").onclick=()=>$("setupDialog").close();
-$("reveal").onclick=()=>{const p=$("token");p.type=p.type==="password"?"text":"password";$("reveal").textContent=p.type==="password"?"Show":"Hide"};
-$("revealCloud").onclick=()=>{const p=$("cloudToken");p.type=p.type==="password"?"text":"password";$("revealCloud").textContent=p.type==="password"?"Show":"Hide"};
-$("connect").onclick=()=>{
- const e=$("endpoint").value.trim().replace(/\/+$/,""),t=$("token").value.trim();
- const ce=$("cloudEndpoint").value.trim().replace(/\/+$/,""),ct=$("cloudToken").value.trim();
- if((ce&&!/^https:\/\//i.test(ce))||(e&&!/^https:\/\//i.test(e))){alert("Connection URLs must use HTTPS.");return}
- if((ce&&!ct)||(!ce&&ct)){alert("Enter both Cloudflare Worker URL and READ_TOKEN.");return}
- if((e&&!t)||(!e&&t)){alert("Enter both Mac Tailscale URL and dashboard token.");return}
- if(!ce&&!e){alert("Enter your Cloudflare Worker URL and READ_TOKEN.");return}
- endpoint=e;token=t;cloudEndpoint=ce;cloudToken=ct;
- localStorage.setItem(KEY_ENDPOINT,e);localStorage.setItem(KEY_TOKEN,t);
- localStorage.setItem(KEY_CLOUD_URL,ce);localStorage.setItem(KEY_CLOUD_TOKEN,ct);
- $("setupDialog").close();refresh();
-};
-$("refresh").onclick=refresh;
-$("disconnect").onclick=()=>{if(!confirm("Forget the saved Mac address and token on this iPhone?"))return;localStorage.removeItem(KEY_ENDPOINT);localStorage.removeItem(KEY_TOKEN);localStorage.removeItem(KEY_CLOUD_URL);localStorage.removeItem(KEY_CLOUD_TOKEN);endpoint="";token="";cloudEndpoint="";cloudToken="";latest=null;$("setupDialog").close();$("status").textContent="SETUP NEEDED";$("status").className="status";$("next").textContent="Waiting for usage data";$("desc").textContent="Connect your Mac to monitor Antigravity quota and reset windows.";$("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><strong>Connection removed</strong>Open Connection Setup to reconnect your Mac.</div>'};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
-loadSnapshot();
-if((cloudEndpoint&&cloudToken)||(endpoint&&token))refresh();else if(!latest)$("status").textContent="SETUP NEEDED";
-setInterval(()=>{if(endpoint&&token)refresh()},60000);setInterval(countdowns,1000);
-</script>
-</body></html>
+$("refresh").addEventListener("click",refresh);
+$("setup").addEventListener("click",()=>{alert("In Safari, use Share → Add to Home Screen.");});
+refresh();setInterval(refresh,300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+</script></body></html>
