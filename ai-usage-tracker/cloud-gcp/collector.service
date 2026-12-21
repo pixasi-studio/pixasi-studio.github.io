@@ -10,6 +10,7 @@ Group=agycollector
 EnvironmentFile=/etc/ai-usage-tracker.env
 Environment=HOME=/home/agycollector
 Environment=PATH=/home/agycollector/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus
 ExecStart=/usr/bin/python3 /opt/ai-usage-tracker/ai-usage-tracker/cloud-gcp/collector.py
 NoNewPrivileges=true
 PrivateTmp=true
