@@ -17,18 +17,18 @@ The script:
 4. Generates a private ingest token and stores it as a Worker secret.
 5. Deploys the Worker and prints its `workers.dev` URL.
 
-The local `.cloud-ingest-token` file is ignored by Git. Keep it private; you will need to put the same token in Google Secret Manager for the collector VM.
+The local `.cloud-ingest-token` and `.cloud-read-token` files are ignored by Git. Keep both private. The ingest token is placed in Google Secret Manager for the collector VM. The read token is entered directly into the iPhone dashboard and stored in that device browser only.
 
 After deployment, update `API_BASE` in `../index.html` to the Worker URL and commit the dashboard change to GitHub Pages.
 
 ## API
 
 - `GET /api/health` — service health.
-- `GET /api/usage` — latest snapshot, collector capture timestamp, age and stale status.
-- `GET /api/history` — last 100 snapshots.
+- `GET /api/usage` — latest snapshot, collector capture timestamp, age and stale status; requires the dashboard read token.
+- `GET /api/history` — last 100 snapshots; requires the dashboard read token.
 - `POST /api/ingest` — authenticated snapshot upload; requires `Authorization: Bearer <INGEST_TOKEN>`.
 
-The Worker rejects unauthenticated uploads and malformed or implausibly old capture timestamps. Quota bucket percentages and reset timestamps are stored from the CLI payload; the Worker does not calculate or invent them.
+The Worker rejects unauthenticated uploads and unauthenticated reads, as well as malformed or implausibly old capture timestamps. Quota bucket percentages and reset timestamps are stored from the CLI payload; the Worker does not calculate or invent them.
 
 ## Refresh and freshness
 
