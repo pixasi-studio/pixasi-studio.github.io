@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131d">
+<title>AI Usage Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#151a27;--muted:#9ba6ba;--line:#293247;--text:#f4f6fb;--accent:#9b8cff;--green:#65d6a1;--amber:#f6c66a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#29304c 0,transparent 45%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 18px}.eyebrow{font-size:11px;letter-spacing:1.7px;color:var(--muted);font-weight:700}.top h1{font-size:25px;margin:5px 0 0;letter-spacing:-.7px}.live{font-size:11px;color:var(--green);border:1px solid #285441;border-radius:30px;padding:7px 10px}
+.hero{background:linear-gradient(135deg,#252443,#171c2b 72%);border:1px solid #343653;border-radius:22px;padding:18px;margin-bottom:15px}.hero small{color:#b8b6d9}.hero strong{display:block;font-size:25px;margin:7px 0 4px}.hero p{color:#b8bfd0;font-size:13px;margin:0;line-height:1.45}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 10px}.sectionhead h2{font-size:17px;margin:0}.sectionhead span{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}.cardtop{display:flex;justify-content:space-between;align-items:center}.name{font-weight:700;font-size:16px}.pct{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}.track{height:8px;background:#30384b;border-radius:10px;overflow:hidden;margin:12px 0 10px}.fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#8b7cf6,#b2a7ff)}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.ready{color:var(--green)!important}.warn{color:var(--amber)!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{background:#101522;border:1px solid #252e40;border-radius:13px;padding:12px}.mini label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.mini b{font-size:14px;font-variant-numeric:tabular-nums}.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}.edit summary{color:#c7cbe0;font-size:12px;font-weight:650;cursor:pointer}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field input{width:100%;background:#0d111c;color:var(--text);border:1px solid #354057;border-radius:10px;padding:10px;font:inherit;min-width:0}.actions{display:flex;gap:8px;margin-top:12px}.btn{border:0;border-radius:11px;padding:11px 14px;background:#8e81f5;color:#10101c;font-weight:750;font-size:13px}.btn.secondary{background:#252d40;color:#e4e8f3}.note{font-size:11px;line-height:1.5;color:#8994a9;margin:16px 3px}.footer{text-align:center;color:#6f7b91;font-size:10px;margin-top:24px}
+@media(max-width:380px){.fields{grid-template-columns:1fr 1fr}.top h1{font-size:22px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="eyebrow">PERSONAL WORKFLOW</div><h1>AI Usage Tracker</h1></div><div class="live">● LOCAL TRACKER</div></header>
+<div class="hero"><small>YOUR NEXT FULL RESET</small><strong id="nextReset">Add your reset times</strong><p id="nextDesc">Enter the remaining usage and reset countdowns below. Your timers keep running on this device.</p></div>
+<div class="sectionhead"><h2>Gemini Models</h2><span>USAGE WINDOWS</span></div>
+<div id="geminiCards"></div>
+<div class="sectionhead"><h2>Antigravity</h2><span>USAGE WINDOWS</span></div>
+<div id="antiCards"></div>
+<p class="note">This is a manual tracker: it does not connect to Google or read live account quotas. Update the remaining percentage and reset duration whenever the app shows new values. Data is saved in this browser on this iPhone.</p>
+<div class="footer">AI USAGE TRACKER · PRIVATE ON-DEVICE DATA</div>
+</main>
+<script>
+const initial = {
+ Gemini:[
+  {id:"g5",name:"5-hour limit",pct:1,mins:94,active:true},
+  {id:"gw",name:"Weekly limit",pct:49,mins:6*1440+4*60,active:true}
+ ],
+ Antigravity:[
+  {id:"a5",name:"Short-term limit",pct:100,mins:0,active:false},
+  {id:"aw",name:"Weekly limit",pct:100,mins:0,active:false}
+ ]
+};
+let data;
+try{data=JSON.parse(localStorage.getItem("aiUsageTrackerV1"))||initial}catch(e){data=initial}
+function save(){localStorage.setItem("aiUsageTrackerV1",JSON.stringify(data))}
+function fmt(ms){if(ms<=0)return "Ready / reset";let s=Math.floor(ms/1000),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return (d?d+"d ":"")+(h?h+"h ":"")+(m+"m ")+s+"s"}
+function remaining(item){return item.active?Math.max(0,item.until-Date.now()):0}
+function cardHTML(group,item){let left=remaining(item),p=Math.max(0,Math.min(100,item.pct));return `<div class="card"><div class="cardtop"><div class="name">${item.name}</div><div class="pct">${p}%</div></div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="meta"><span>Usage remaining</span><span class="${item.active&&left===0?'ready':left<3600000?'warn':''}" id="timer-${item.id}">${item.active?fmt(left):"Not configured"}</span></div><details class="edit"><summary>Update ${group} · ${item.name}</summary><div class="fields"><div class="field"><label>Remaining usage (%)</label><input id="pct-${item.id}" type="number" min="0" max="100" step="1" value="${p}"></div><div class="field"><label>Hours until reset</label><input id="hrs-${item.id}" type="number" min="0" max="999" step="0.25" value="${item.active?Math.max(0,(item.until-Date.now())/3600000).toFixed(2):""}" placeholder="e.g. 1.5"></div></div><div class="actions"><button class="btn" onclick="updateItem('${group}','${item.id}')">Save timer</button><button class="btn secondary" onclick="clearItem('${group}','${item.id}')">Clear</button></div></details></div>`}
+function render(){document.getElementById("geminiCards").innerHTML=data.Gemini.map(x=>cardHTML("Gemini",x)).join("");document.getElementById("antiCards").innerHTML=data.Antigravity.map(x=>cardHTML("Antigravity",x)).join("");tick()}
+function updateItem(group,id){let x=data[group].find(a=>a.id===id),p=Number(document.getElementById("pct-"+id).value),h=Number(document.getElementById("hrs-"+id).value);if(!Number.isFinite(p)||p<0||p>100||!Number.isFinite(h)||h<0){alert("Enter a percentage from 0 to 100 and a valid reset duration.");return}x.pct=p;x.until=Date.now()+h*3600000;x.active=true;save();render()}
+function clearItem(group,id){let x=data[group].find(a=>a.id===id);x.active=false;x.pct=100;save();render()}
+function tick(){let active=[...data.Gemini,...data.Antigravity].filter(x=>x.active),now=Date.now();active.forEach(x=>{let el=document.getElementById("timer-"+x.id);if(el){let left=remaining(x);el.textContent=fmt(left);el.className=left===0?"ready":left<3600000?"warn":""}});let future=active.filter(x=>x.until>now).sort((a,b)=>a.until-b.until);let ready=active.filter(x=>x.until<=now);let headline=document.getElementById("nextReset"),desc=document.getElementById("nextDesc");if(future.length){headline.textContent=fmt(future[0].until-now);desc.textContent=future[0].name+" · "+(data.Gemini.includes(future[0])?"Gemini":"Antigravity")+" resets next."}else if(ready.length){headline.textContent="A tracked limit is ready";desc.textContent="At least one configured reset countdown has finished. Check the provider app to confirm."}else{headline.textContent="Add your reset times";desc.textContent="Enter the remaining usage and reset countdowns below."}}
+render();setInterval(tick,1000);
+</script></body></html>
