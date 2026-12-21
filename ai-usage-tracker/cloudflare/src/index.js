@@ -43,7 +43,7 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({error:"invalid_json"},400); }
       if (!body || !Array.isArray(body.groups) || body.groups.length > 100) return json({error:"invalid_usage_payload"},422);
-      const capturedAt = body.updated_at && !Number.isNaN(Date.parse(body.updated_at)) ? new Date(body.updated_at).toISOString() : isoNow();
+      const capturedAt = isoNow(); // Server receipt time is authoritative for freshness.
       const source = String(body.source || "agy usage --json").slice(0,100);
       const result = await env.DB.prepare(
         "INSERT INTO usage_snapshots (captured_at, source, payload_json) VALUES (?, ?, ?)"
