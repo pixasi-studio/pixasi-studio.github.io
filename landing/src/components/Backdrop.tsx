@@ -3,38 +3,19 @@ import { useCallback, useEffect, useRef } from "react";
 /**
  * The fullscreen backdrop.
  *
- * The design called for a looping mp4 from a CloudFront bucket. That
- * file is a third party's, on a host this site cannot reach, and it is
- * the thing that failed last time - so the backdrop is drawn instead of
- * filmed. There is no request to fail, no codec to be unsupported and
- * no megabytes to ship; it is a few hundred bytes of arithmetic that
- * fills any viewport at any pixel ratio.
- *
- * It loops on its own, the way the video would have, and pointer or
- * scroll movement pushes it along faster - so moving over the page
- * moves through a drawing being made. If real footage ever turns up,
- * BackgroundVideo.tsx is the same element with a `src`, and a one-line
- * swap in App.tsx.
- *
- * Two things keep the loop cheap enough to leave running on a phone.
- * Everything that never changes - the field, the scrim, the grain, the
- * vignette - is painted once into two plates and blitted, so a frame is
- * two image copies rather than seven full-canvas fills. And it renders
- * at one device pixel per CSS pixel: this is a soft, flat-toned image
- * where a retina buffer costs four times the fill rate and buys
- * nothing. Together they took a throttled phone from 4fps to a steady
- * cap.
+ * Drawn directly on <canvas> with zero network requests, no codec
+ * fragility and no megabytes shipped. Everything static (field, scrims,
+ * grain, vignette) is cached into two offscreen plates so each frame is
+ * two blits, one drifting key light and the harmonograph trace. Renders
+ * at 1 canvas pixel per CSS pixel for smooth phone frame rates.
  */
 
-/* Sampled off the reference frame: a saturated crimson that runs about
-   #980d27 on the side the copy sits and brightens to #c61130 through
-   the centre-right, with the corners falling away to near black. */
-const FIELD_CORE = "#d21a3c";
-const FIELD_MID = "#b81130";
-const FIELD_EDGE = "#8a0c20";
-const FIELD_DEEP = "#7d0b1d"; /* the canvas fallback, before a frame lands */
+const FIELD_CORE = "#d61c3f";
+const FIELD_MID = "#b5102e";
+const FIELD_EDGE = "#820b1f";
+const FIELD_DEEP = "#7d0b1d";
 const LOOP_SECONDS = 44;
-const NUDGE = 0.55; /* how far a full-width swipe pushes the loop */
+const NUDGE = 0.45;
 const NARROW = 768;
 
 interface Plates {
@@ -44,7 +25,7 @@ interface Plates {
   over: HTMLCanvasElement;
 }
 
-/** A tile of noise, generated once and repeated. */
+/** A tile of film grain, generated once and repeated. */
 function grainTile() {
   const tile = document.createElement("canvas");
   tile.width = tile.height = 128;
@@ -54,15 +35,15 @@ function grainTile() {
   for (let i = 0; i < img.data.length; i += 4) {
     const v = (Math.random() * 255) | 0;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = 15;
+    img.data[i + 3] = 16;
   }
   t.putImageData(img, 0, 0);
   return tile;
 }
 
 /**
- * The two still layers: the field the light moves across, and
- * everything that sits on top of the drawing.
+ * The two cached still layers: the field the light moves across, and
+ * the contrast scrims / grain / vignette that sit above the drawing.
  */
 function buildPlates(w: number, h: number): Plates | null {
   const narrow = w < NARROW;
@@ -73,15 +54,14 @@ function buildPlates(w: number, h: number): Plates | null {
   const u = under.getContext("2d");
   if (!u) return null;
 
-  /* The field is lit from the centre-right, the way the reference is,
-     so the brightest part of it falls where nothing is written. */
   u.fillStyle = FIELD_MID;
   u.fillRect(0, 0, w, h);
+
   const field = u.createRadialGradient(
-    w * (narrow ? 0.78 : 0.64),
+    w * (narrow ? 0.78 : 0.66),
     h * 0.42,
     0,
-    w * (narrow ? 0.78 : 0.64),
+    w * (narrow ? 0.78 : 0.66),
     h * 0.42,
     Math.max(w, h) * 0.88
   );
@@ -91,42 +71,52 @@ function buildPlates(w: number, h: number): Plates | null {
   u.fillStyle = field;
   u.fillRect(0, 0, w, h);
 
+  // Subtle deeper pooling in the lower-left behind the stats block
+  const anchor = u.createRadialGradient(
+    w * 0.14,
+    h * 0.9,
+    0,
+    w * 0.14,
+    h * 0.9,
+    Math.max(w, h) * 0.62
+  );
+  anchor.addColorStop(0, "rgba(38, 3, 12, 0.34)");
+  anchor.addColorStop(1, "rgba(38, 3, 12, 0)");
+  u.fillStyle = anchor;
+  u.fillRect(0, 0, w, h);
+
   const over = document.createElement("canvas");
   over.width = w;
   over.height = h;
   const o = over.getContext("2d");
   if (!o) return null;
 
-  /* The design overlays white type straight onto the footage. Rather
-     than trust whatever the frame happens to be, the contrast is drawn
-     in: the side the copy sits on is held dark, so the text keeps its
-     ratio however the loop moves. A phone's copy is the full width, so
-     its hold-back is too. */
+  // Hold-back scrim behind copy for consistent WCAG AA contrast
   const scrim = o.createLinearGradient(0, 0, w, 0);
   if (narrow) {
-    scrim.addColorStop(0, "rgba(24,2,8,0.4)");
-    scrim.addColorStop(1, "rgba(24,2,8,0.3)");
+    scrim.addColorStop(0, "rgba(22,2,8,0.44)");
+    scrim.addColorStop(1, "rgba(22,2,8,0.32)");
   } else {
-    scrim.addColorStop(0, "rgba(24,2,8,0.34)");
-    scrim.addColorStop(0.5, "rgba(24,2,8,0.14)");
-    scrim.addColorStop(1, "rgba(24,2,8,0)");
+    scrim.addColorStop(0, "rgba(22,2,8,0.40)");
+    scrim.addColorStop(0.48, "rgba(22,2,8,0.16)");
+    scrim.addColorStop(1, "rgba(22,2,8,0)");
   }
   o.fillStyle = scrim;
   o.fillRect(0, 0, w, h);
 
-  /* The nav sits over the brightest part of the field on a wide screen,
-     so the top band is held back the way the copy side is. */
-  const cap = o.createLinearGradient(0, 0, 0, 160);
-  cap.addColorStop(0, "rgba(24,2,8,0.34)");
-  cap.addColorStop(1, "rgba(24,2,8,0)");
+  // Top band hold-back under the navbar
+  const cap = o.createLinearGradient(0, 0, 0, 168);
+  cap.addColorStop(0, "rgba(20,2,7,0.38)");
+  cap.addColorStop(1, "rgba(20,2,7,0)");
   o.fillStyle = cap;
-  o.fillRect(0, 0, w, 160);
+  o.fillRect(0, 0, w, 168);
 
-  const foot = o.createLinearGradient(0, h * 0.55, 0, h);
+  // Bottom hold-back under the stats row
+  const foot = o.createLinearGradient(0, h * 0.56, 0, h);
   foot.addColorStop(0, "rgba(18,2,7,0)");
-  foot.addColorStop(1, "rgba(18,2,7,0.18)");
+  foot.addColorStop(1, "rgba(16,1,6,0.28)");
   o.fillStyle = foot;
-  o.fillRect(0, h * 0.55, w, h * 0.45);
+  o.fillRect(0, h * 0.56, w, h * 0.44);
 
   const tile = grainTile();
   const pattern = tile && o.createPattern(tile, "repeat");
@@ -138,13 +128,13 @@ function buildPlates(w: number, h: number): Plates | null {
   const v = o.createRadialGradient(
     w / 2,
     h / 2,
-    Math.min(w, h) * 0.55,
+    Math.min(w, h) * 0.52,
     w / 2,
     h / 2,
-    Math.max(w, h) * 0.85
+    Math.max(w, h) * 0.86
   );
   v.addColorStop(0, "rgba(0,0,0,0)");
-  v.addColorStop(1, "rgba(14,1,5,0.34)");
+  v.addColorStop(1, "rgba(12,1,5,0.40)");
   o.fillStyle = v;
   o.fillRect(0, 0, w, h);
 
@@ -153,10 +143,13 @@ function buildPlates(w: number, h: number): Plates | null {
 
 export default function Backdrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const phase = useRef(0); // 0..1, the role currentTime would have played
+  const phase = useRef(0);
+  const velocity = useRef(0);
+  const scrollRatio = useRef(0);
   const plates = useRef<Plates | null>(null);
   const prevX = useRef<number | null>(null);
   const prevY = useRef<number | null>(null);
+  const pointerTilt = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const raf = useRef(0);
   const lastDraw = useRef(0);
 
@@ -182,87 +175,133 @@ export default function Backdrop() {
 
     const narrow = w < NARROW;
     const turn = phase.current * Math.PI * 2;
+    const pOffset = pointerTilt.current;
 
     x.drawImage(plates.current.under, 0, 0);
 
-    // a hot key light drifting across the field, well right of the type
-    const lx = w * (0.66 + 0.13 * Math.sin(turn));
-    const ly = h * (0.3 + 0.12 * Math.cos(turn * 0.7));
-    const key = x.createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * 0.78);
-    key.addColorStop(0, "rgba(255,132,96,0.17)");
-    key.addColorStop(0.4, "rgba(255,108,72,0.06)");
-    key.addColorStop(1, "rgba(255,108,72,0)");
+    // Drifting warm key light biased slightly toward pointer
+    const lx = w * (0.68 + 0.12 * Math.sin(turn)) + pOffset.x * 36;
+    const ly = h * (0.30 + 0.11 * Math.cos(turn * 0.7)) + pOffset.y * 28;
+    const key = x.createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * 0.76);
+    key.addColorStop(0, "rgba(255,142,108,0.20)");
+    key.addColorStop(0.38, "rgba(255,108,74,0.07)");
+    key.addColorStop(1, "rgba(255,108,74,0)");
     x.fillStyle = key;
     x.fillRect(0, 0, w, h);
 
-    /* A harmonograph, the same figure the notebook draws. On a wide
-       screen it is held inside the band to the right of the copy; on a
-       phone the copy is the full width, so it sits low, faint, and is
-       allowed to run off the edge like a texture. */
-    const cx = w * (narrow ? 0.82 : 0.72);
-    const cy = h * (narrow ? 0.78 : 0.5);
-    const REACH = 1.5; /* the two damped terms reach 1 + 0.46 of R at i = 0 */
+    // Harmonograph anchor with subtle scroll parallax
+    const scrollLift = scrollRatio.current * (narrow ? 34 : 76);
+    const cx = w * (narrow ? 0.82 : 0.73) + pOffset.x * (narrow ? 6 : 18);
+    const cy = h * (narrow ? 0.78 : 0.50) + pOffset.y * (narrow ? 5 : 14) - scrollLift;
+    const REACH = 1.5;
     const R = narrow
-      ? Math.min(w, h) * 0.3
-      : Math.min(Math.min(w, h) * 0.33, (w - cx - 24) / REACH, (h / 2 - 24) / REACH);
+      ? Math.min(w, h) * 0.30
+      : Math.min(Math.min(w, h) * 0.34, (w - cx - 28) / REACH, (h / 2 - 28) / REACH);
     const fade = narrow ? 0.42 : 1;
 
-    /* Frequencies sit close to a 2:3 ratio and drift only slightly, so
-       the curve closes into a figure and slowly changes shape. Letting
-       them wander further makes a tangle rather than a drawing - which
-       is what the first pass at this looked like. */
+    x.save();
+    x.translate(cx, cy);
+
+    // Delicate architectural drafting reticle around the harmonograph on wide screens
+    if (!narrow && R > 90) {
+      const ringR = R * 1.18;
+      x.strokeStyle = `rgba(255,232,226,${0.10 * fade})`;
+      x.lineWidth = 1;
+      x.beginPath();
+      x.arc(0, 0, ringR, 0, Math.PI * 2);
+      x.stroke();
+
+      // Slowly counter-rotating tick marks
+      x.save();
+      x.rotate(-turn * 0.12);
+      x.strokeStyle = `rgba(255,232,226,${0.16 * fade})`;
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2;
+        const inner = ringR - 6;
+        const outer = ringR + 6;
+        x.beginPath();
+        x.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+        x.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+        x.stroke();
+      }
+      x.restore();
+
+      // Fine inner crosshair
+      x.strokeStyle = `rgba(255,232,226,${0.09 * fade})`;
+      x.beginPath();
+      x.moveTo(-10, 0);
+      x.lineTo(10, 0);
+      x.moveTo(0, -10);
+      x.lineTo(0, 10);
+      x.stroke();
+    }
+
     const a1 = 2 + 0.05 * Math.sin(turn * 0.5);
     const a2 = 3 + 0.04 * Math.cos(turn * 0.33);
     const b1 = 3 + 0.05 * Math.cos(turn * 0.42);
     const b2 = 2 + 0.04 * Math.sin(turn * 0.27);
-    const px = (i: number) => {
+    const px = (i: number, phaseShift = 0) => {
       const s = i * 0.055;
       return (
-        R * Math.sin(a1 * s + turn) * Math.exp(-0.0016 * i) +
+        R * Math.sin(a1 * s + turn + phaseShift) * Math.exp(-0.0016 * i) +
         R * 0.46 * Math.sin(a2 * s) * Math.exp(-0.0024 * i)
       );
     };
-    const py = (i: number) => {
+    const py = (i: number, phaseShift = 0) => {
       const s = i * 0.055;
       return (
-        R * Math.cos(b1 * s) * Math.exp(-0.0016 * i) +
+        R * Math.cos(b1 * s + phaseShift * 0.5) * Math.exp(-0.0016 * i) +
         R * 0.46 * Math.cos(b2 * s + 1.1) * Math.exp(-0.0024 * i)
       );
     };
 
     const step = narrow ? 3 : 2;
-    const trace = (from: number, to: number) => {
+    const trace = (from: number, to: number, phaseShift = 0) => {
       x.beginPath();
       for (let i = from; i < to; i += step) {
-        const X = px(i);
-        const Y = py(i);
+        const X = px(i, phaseShift);
+        const Y = py(i, phaseShift);
         i === from ? x.moveTo(X, Y) : x.lineTo(X, Y);
       }
       x.stroke();
     };
 
-    x.save();
-    x.translate(cx, cy);
     x.lineJoin = "round";
     x.lineCap = "round";
 
-    x.strokeStyle = `rgba(255,214,206,${0.16 * fade})`;
+    // Subtle secondary harmonic echo
+    x.strokeStyle = `rgba(255,196,188,${0.09 * fade})`;
+    x.lineWidth = 1;
+    trace(0, 1400, 0.28);
+
+    // Full underlying pass
+    x.strokeStyle = `rgba(255,214,206,${0.17 * fade})`;
     x.lineWidth = 1;
     trace(0, 2000);
 
-    x.strokeStyle = `rgba(255,240,236,${0.22 * fade})`;
+    // Primary crisp curve
+    x.strokeStyle = `rgba(255,244,240,${0.26 * fade})`;
     x.lineWidth = 1.3;
     trace(0, 1500);
 
-    // the pen, at the head of the trace
+    // Glowing pen nib at the head of the trace
     const head = 1500;
-    x.strokeStyle = `rgba(255,255,255,${0.9 * fade})`;
+    const hx = px(head - 1);
+    const hy = py(head - 1);
+    x.strokeStyle = `rgba(255,255,255,${0.92 * fade})`;
     x.lineWidth = 2;
-    trace(head - 200, head);
+    trace(head - 220, head);
+
+    x.fillStyle = `rgba(255,255,255,${0.22 * fade})`;
+    x.beginPath();
+    x.arc(hx, hy, 7.5, 0, Math.PI * 2);
+    x.fill();
+
     x.fillStyle = `rgba(255,255,255,${fade})`;
     x.beginPath();
-    x.arc(px(head - 1), py(head - 1), 3.2, 0, Math.PI * 2);
+    x.arc(hx, hy, 3, 0, Math.PI * 2);
     x.fill();
+
     x.restore();
 
     x.drawImage(plates.current.over, 0, 0);
@@ -271,9 +310,6 @@ export default function Backdrop() {
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const coarse = matchMedia("(pointer: coarse)");
-    /* The sections below the hero are opaque, so once they cover the
-       field there is nothing to animate - the loop stops rather than
-       burning frames behind them. */
     let onHero = true;
     let running = !reduce.matches;
     let last = performance.now();
@@ -283,14 +319,29 @@ export default function Backdrop() {
       raf.current = requestAnimationFrame(frame);
       const dt = Math.min(now - last, 250);
       last = now;
+
+      // Smooth pointer parallax easing & velocity decay
+      const p = pointerTilt.current;
+      const dpX = p.tx - p.x;
+      const dpY = p.ty - p.y;
+      if (Math.abs(dpX) > 0.001 || Math.abs(dpY) > 0.001) {
+        p.x += dpX * 0.08;
+        p.y += dpY * 0.08;
+        dirty = true;
+      }
+
+      if (Math.abs(velocity.current) > 0.0001) {
+        phase.current = (phase.current + velocity.current * (dt / 1000) + 1) % 1;
+        velocity.current *= Math.pow(0.08, dt / 1000);
+        dirty = true;
+      }
+
       if (running && onHero && !document.hidden) {
         phase.current = (phase.current + dt / 1000 / LOOP_SECONDS) % 1;
         dirty = true;
       }
+
       if (!dirty) return;
-      /* A phone spends its frame budget on scrolling, and this is a
-         slow drift behind opaque type - half the cadence is not
-         visible on it and is half the battery. */
       const minFrame = 1000 / (coarse.matches ? 15 : 24);
       if (now - lastDraw.current < minFrame) return;
       lastDraw.current = now;
@@ -299,15 +350,16 @@ export default function Backdrop() {
     };
     raf.current = requestAnimationFrame(frame);
 
-    /* Movement pushes the loop forward on top of its own pace, which is
-       what made the last backdrop feel hand-driven. It stays live under
-       reduced motion, because a person moving the pointer is not the
-       page moving by itself. */
     const nudge = (dx: number, dy: number) => {
-      phase.current = (phase.current + (dx / innerWidth + dy / innerHeight) * NUDGE + 1) % 1;
+      const amount = (dx / Math.max(1, innerWidth) + dy / Math.max(1, innerHeight)) * NUDGE;
+      velocity.current = Math.max(-0.45, Math.min(0.45, velocity.current + amount * 0.45));
       dirty = true;
     };
+
     const onPointer = (event: PointerEvent) => {
+      const p = pointerTilt.current;
+      p.tx = (event.clientX / Math.max(1, innerWidth) - 0.5) * 2;
+      p.ty = (event.clientY / Math.max(1, innerHeight) - 0.5) * 2;
       if (prevX.current === null || prevY.current === null) {
         prevX.current = event.clientX;
         prevY.current = event.clientY;
@@ -317,17 +369,25 @@ export default function Backdrop() {
       prevX.current = event.clientX;
       prevY.current = event.clientY;
     };
+
     const onScroll = () => {
       const wasOnHero = onHero;
-      onHero = scrollY < innerHeight;
-      if (onHero) nudge(0, 24);
-      else if (wasOnHero) dirty = false;
+      onHero = scrollY < innerHeight * 1.05;
+      scrollRatio.current = Math.min(1, Math.max(0, scrollY / Math.max(1, innerHeight)));
+      if (onHero) {
+        nudge(0, 12);
+        dirty = true;
+      } else if (wasOnHero) {
+        dirty = false;
+      }
     };
     onScroll();
+
     const onResize = () => {
       dirty = true;
       lastDraw.current = 0;
     };
+
     const onMotion = () => {
       running = !reduce.matches;
       dirty = true;

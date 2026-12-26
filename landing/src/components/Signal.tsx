@@ -15,20 +15,13 @@ export default function Signal() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* no clipboard permission - the address is written out beside the
-         button, so there is nothing to recover from */
+      /* no clipboard permission - the address sits beside the button */
     }
   };
 
-  /* Nothing is posted anywhere. The action composes a draft in whatever
-     mail app the visitor already uses, which is the only honest thing a
-     static page can do with a contact form.
-
-     It is a real <a href="mailto:..."> kept in sync with the fields
-     rather than a click handler that builds a URL and navigates: the
-     address is then middle-clickable, copyable from the context menu,
-     announced as a link, and visible in the status bar before anyone
-     commits to it. The form still submits on Enter. */
+  /* Nothing is posted anywhere. The action is a real <a href="mailto:...">
+     kept in sync with the fields so it is middle-clickable, copyable, and
+     visible in the status bar before anyone commits to it. */
   const [form, setForm] = useState({
     name: "",
     kind: S.form.kind.options[0] as string,
@@ -59,39 +52,42 @@ export default function Signal() {
   };
 
   const field =
-    "w-full border border-white/25 bg-black/25 px-4 py-3 font-inter text-sm text-white " +
-    "placeholder:text-white/45 outline-none transition-colors focus:border-white";
-  const label = "mb-2 block font-inter text-[10px] uppercase tracking-[0.25em] text-white/80";
+    "w-full border border-white/20 bg-black/30 px-4 py-3 font-inter text-sm text-white " +
+    "placeholder:text-paper/50 outline-none transition-colors focus:border-white/50 focus:bg-black/40";
+  const label = "mb-2 block font-inter text-[10px] uppercase tracking-[0.25em] text-paper/85";
 
   return (
     <section
       id="signal"
       ref={ref}
-      className="relative z-10 overflow-hidden px-6 py-20 sm:px-10 sm:py-24 lg:px-16 lg:py-32"
-      style={{ background: "linear-gradient(140deg, #a50f28 0%, #8a0c20 55%, #6d0918 100%)" }}
+      className="relative z-10 overflow-hidden border-t border-white/15 px-6 py-20 sm:px-10 sm:py-28 lg:px-16 lg:py-32"
+      style={{
+        background:
+          "radial-gradient(circle at 82% 18%, rgba(230,45,77,0.42) 0%, rgba(165,15,40,0) 48%), linear-gradient(145deg, #ab102a 0%, #860b1f 55%, #5f0716 100%)",
+      }}
     >
       <div className="reveal mx-auto max-w-6xl" data-in={seen}>
-        <p className="mb-10 flex items-center gap-4 font-inter text-[10px] uppercase tracking-[0.3em] text-white/80 sm:mb-14">
-          <span className="font-bold text-white">{S.index}</span>
+        <p className="mb-10 flex items-center gap-4 font-inter text-[10px] uppercase tracking-[0.3em] text-paper/85 sm:mb-14">
+          <span className="font-bold tabular-nums text-white">{S.index}</span>
           <span>{S.eyebrow}</span>
           <span className="h-px flex-1 bg-white/25" aria-hidden="true" />
         </p>
 
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-start lg:gap-16">
           <div>
-            <h2 className="font-podium text-[clamp(2.1rem,4.6vw,3.6rem)] font-extrabold uppercase leading-[0.94] tracking-tight text-white">
+            <h2 className="font-podium text-[clamp(2.2rem,4.8vw,3.8rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.025em] text-white">
               {S.heading[0]}
               <br />
               {S.heading[1]}
             </h2>
-            <p className="mt-7 max-w-md font-inter text-sm leading-relaxed text-white sm:text-base">
+            <p className="mt-7 max-w-md font-inter text-sm leading-relaxed text-paper sm:text-base">
               {S.say}
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${BRAND.email}`}
-                className="group inline-flex items-center gap-2 bg-black px-5 py-4 font-podium text-lg font-extrabold uppercase tracking-wide text-white transition-colors duration-300 hover:bg-neutral-900 sm:text-xl"
+                className="btn-fill btn-fill-light group inline-flex items-center gap-2.5 bg-ink-deep px-5 py-4 font-podium text-lg font-extrabold uppercase tracking-wide text-white shadow-xl transition-colors duration-300 hover:text-ink-deep sm:text-xl"
               >
                 {BRAND.email}
                 <ArrowUpRight
@@ -102,7 +98,7 @@ export default function Signal() {
               <button
                 type="button"
                 onClick={copy}
-                className="inline-flex items-center gap-2 border border-white/40 px-4 py-4 font-inter text-[10px] uppercase tracking-widest text-white transition-colors duration-300 hover:border-white hover:bg-white/10"
+                className="inline-flex items-center gap-2 border border-white/40 bg-black/15 px-4 py-4 font-inter text-[10px] font-medium uppercase tracking-[0.22em] text-white transition-colors duration-300 hover:border-white hover:bg-black/30"
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -113,21 +109,23 @@ export default function Signal() {
               </button>
             </div>
 
-            <ul className="mt-10 border-t border-white/25">
+            <ul className="mt-12 border-t border-white/25">
               {S.socials.map((s) => (
                 <li key={s.h} className="border-b border-white/25">
                   <a
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 py-4"
+                    className="group flex items-center gap-4 px-2 py-4 transition-colors hover:bg-black/15"
                   >
-                    <span className="w-24 shrink-0 font-inter text-[10px] uppercase tracking-[0.25em] text-white/80">
+                    <span className="w-24 shrink-0 font-inter text-[10px] uppercase tracking-[0.25em] text-paper/80">
                       {s.h}
                     </span>
-                    <span className="flex-1 font-inter text-sm text-white">{s.v}</span>
+                    <span className="flex-1 font-inter text-sm font-medium text-white">
+                      {s.v}
+                    </span>
                     <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-white/70 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
+                      className="h-4 w-4 shrink-0 text-paper/75 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
                       aria-hidden="true"
                     />
                   </a>
@@ -136,52 +134,87 @@ export default function Signal() {
             </ul>
           </div>
 
-          <form onSubmit={onSubmit} className="bg-black/20 p-6 sm:p-8">
+          <form
+            onSubmit={onSubmit}
+            className="border border-white/15 bg-black/25 p-6 shadow-2xl backdrop-blur-sm sm:p-8"
+          >
             <div>
               <label className={label} htmlFor="f-name">
                 {S.form.name.label}
               </label>
-              <input id="f-name" name="name" type="text" autoComplete="name"
-                     value={form.name} onChange={set("name")}
-                     placeholder={S.form.name.placeholder} className={field} />
+              <div className="field-wrap">
+                <input
+                  id="f-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={set("name")}
+                  placeholder={S.form.name.placeholder}
+                  className={field}
+                />
+              </div>
             </div>
 
             <div className="mt-5">
               <label className={label} htmlFor="f-kind">
                 {S.form.kind.label}
               </label>
-              <select id="f-kind" name="kind" className={field}
-                      value={form.kind} onChange={set("kind")}>
-                {S.form.kind.options.map((o) => (
-                  <option key={o} value={o} className="bg-ink text-white">
-                    {o}
-                  </option>
-                ))}
-              </select>
+              <div className="field-wrap">
+                <select
+                  id="f-kind"
+                  name="kind"
+                  className={field}
+                  value={form.kind}
+                  onChange={set("kind")}
+                >
+                  {S.form.kind.options.map((o) => (
+                    <option key={o} value={o} className="bg-ink text-white">
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="mt-5">
               <label className={label} htmlFor="f-when">
                 {S.form.when.label}
               </label>
-              <input id="f-when" name="when" type="text"
-                     value={form.when} onChange={set("when")}
-                     placeholder={S.form.when.placeholder} className={field} />
+              <div className="field-wrap">
+                <input
+                  id="f-when"
+                  name="when"
+                  type="text"
+                  value={form.when}
+                  onChange={set("when")}
+                  placeholder={S.form.when.placeholder}
+                  className={field}
+                />
+              </div>
             </div>
 
             <div className="mt-5">
               <label className={label} htmlFor="f-msg">
                 {S.form.msg.label}
               </label>
-              <textarea id="f-msg" name="msg" rows={5}
-                        value={form.msg} onChange={set("msg")}
-                        placeholder={S.form.msg.placeholder} className={`${field} resize-y`} />
+              <div className="field-wrap">
+                <textarea
+                  id="f-msg"
+                  name="msg"
+                  rows={5}
+                  value={form.msg}
+                  onChange={set("msg")}
+                  placeholder={S.form.msg.placeholder}
+                  className={`${field} resize-y`}
+                />
+              </div>
             </div>
 
             <a
               href={mailto}
               id="compose"
-              className="group mt-7 inline-flex w-full items-center justify-center gap-2 bg-white px-6 py-4 font-inter text-[11px] uppercase tracking-widest text-black transition-colors duration-300 hover:bg-white/90"
+              className="btn-fill btn-fill-dark group mt-7 inline-flex w-full items-center justify-center gap-2 border border-paper bg-paper px-6 py-4 font-inter text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-deep transition-colors duration-300 hover:border-ink-deep hover:text-white"
             >
               {S.form.submit}
               <ArrowUpRight
@@ -189,11 +222,10 @@ export default function Signal() {
                 aria-hidden="true"
               />
             </a>
-            {/* keeps Enter-to-send working inside the fields */}
             <button type="submit" className="sr-only">
               {S.form.submit}
             </button>
-            <p className="mt-4 font-inter text-xs leading-relaxed text-white/80">{S.form.note}</p>
+            <p className="mt-4 font-inter text-xs leading-relaxed text-paper/80">{S.form.note}</p>
           </form>
         </div>
       </div>

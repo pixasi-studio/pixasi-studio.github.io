@@ -22,35 +22,283 @@
   font-display: swap;
 }
 
+:root {
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --hairline: rgba(247, 242, 238, 0.12);
+  --hairline-strong: rgba(247, 242, 238, 0.24);
+  --crimson-field: #7d0b1d;
+  --ink-base: #150409;
+  --ink-deep: #0c0205;
+}
+
 html {
-  background-color: #7d0b1d;
-  scroll-behavior: smooth;
+  background-color: var(--crimson-field);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* The fixed navbar must not sit on top of a heading you just jumped to. */
 section[id] {
-  scroll-margin-top: 76px;
+  scroll-margin-top: 84px;
 }
 
 body {
   font-family: theme("fontFamily.inter");
+  color: #f7f2ee;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #e62d4d;
+  color: #fff;
+}
+
+/* Consistent visible keyboard focus ring across dark and crimson grounds */
+:focus-visible {
+  outline: 2px solid #f7f2ee;
+  outline-offset: 3px;
+}
+
+/* Scroll progress hairline at the very top of the viewport.
+   Uses native CSS scroll-driven animations when supported, with a JS fallback
+   in ScrollProgress.tsx for older browsers. */
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 2px;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #e62d4d 0%, #f7f2ee 100%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress {
+      animation: grow-scroll-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Subtle top-layer dialog containment and transitions for the Plates lightbox */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(94vw, 960px);
+  width: 100%;
+  max-height: 92dvh;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(10, 2, 5, 0.84);
+  backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.plate-dialog {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+    transition:
+      opacity 0.28s var(--ease-editorial),
+      transform 0.34s var(--ease-editorial),
+      overlay 0.34s allow-discrete,
+      display 0.34s allow-discrete;
+  }
+
+  dialog.plate-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.plate-dialog[open] {
+      opacity: 0;
+      transform: translateY(20px) scale(0.97);
+    }
+  }
+
+  dialog.plate-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.28s ease-out,
+      overlay 0.28s allow-discrete,
+      display 0.28s allow-discrete;
+  }
+
+  dialog.plate-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.plate-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Tactile edge-fill button hover inspired by the notebook */
+.btn-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.38s var(--ease-editorial);
+}
+
+.btn-fill:hover::before,
+.btn-fill:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.btn-fill-crimson::before {
+  background-color: #c61130;
+}
+
+.btn-fill-dark::before {
+  background-color: #150409;
+}
+
+.btn-fill-light::before {
+  background-color: #f7f2ee;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-fill::before {
+    transition-duration: 0.15s;
+    transform: scaleX(0);
+  }
+}
+
+/* Subtle accordion reveal using grid-template-rows for reliable cross-browser animation */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .accordion-panel {
+    transition:
+      grid-template-rows 0.36s var(--ease-editorial),
+      opacity 0.28s ease-out;
+  }
+}
+
+/* Subtle animated caret rule on form fields */
+.field-wrap {
+  position: relative;
+}
+
+.field-wrap::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: #f7f2ee;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.field-wrap:focus-within::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field-wrap::after {
+    transition: transform 0.32s var(--ease-editorial);
+  }
 }
 
 @layer utilities {
-  /* Long-form sections arrive as you reach them. `data-in` latches, so
-     nothing replays when you scroll back up. */
-  .reveal {
-    opacity: 0;
-    transform: translateY(26px);
-    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  /* Display width axis: wide, monumental cut matching the notebook */
+  .font-podium {
+    font-stretch: 116%;
   }
-  .reveal[data-in="true"] {
+
+  /* Long-form sections arrive as you reach them. `data-in` latches, so
+     nothing replays when you scroll back up. Reduced motion sees them immediately. */
+  .reveal {
     opacity: 1;
     transform: none;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity 0.72s var(--ease-editorial),
+        transform 0.78s var(--ease-editorial);
+    }
+
+    .reveal[data-in="true"] {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-stagger {
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 0.65s var(--ease-editorial),
+        transform 0.72s var(--ease-editorial);
+      transition-delay: var(--stagger-delay, 0ms);
+    }
+
+    [data-in="true"] .reveal-stagger,
+    .reveal-stagger[data-in="true"] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Seamless ticker loop with pause support */
   @keyframes ticker {
     from {
       transform: translateX(0);
@@ -59,21 +307,28 @@ body {
       transform: translateX(-50%);
     }
   }
+
   .animate-ticker {
-    animation: ticker 38s linear infinite;
+    animation: none;
   }
 
-  /* Tailwind emits `.font-podium { font-family }` from the config; this
-     adds the width axis that makes it read as a display face rather
-     than as body copy set large. */
-  .font-podium {
-    font-stretch: 116%;
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-ticker {
+      animation: ticker 36s linear infinite;
+    }
+
+    .ticker-wrap:hover .animate-ticker,
+    .ticker-wrap:focus-within .animate-ticker,
+    .animate-ticker[data-paused="true"] {
+      animation-play-state: paused;
+    }
   }
 
-  @keyframes fade-up {
+  /* Hero entrance animations — opted in so reduced-motion never flashes invisible */
+  @keyframes hero-mask-up {
     from {
       opacity: 0;
-      transform: translateY(30px);
+      transform: translateY(108%);
     }
     to {
       opacity: 1;
@@ -81,7 +336,18 @@ body {
     }
   }
 
-  @keyframes fade-in {
+  @keyframes hero-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-fade-in {
     from {
       opacity: 0;
     }
@@ -90,76 +356,65 @@ body {
     }
   }
 
-  @keyframes scale-in {
-    from {
-      opacity: 0;
-      transform: scale(0.9);
+  @keyframes scroll-cue-pulse {
+    0%,
+    100% {
+      transform: scaleY(1);
+      opacity: 0.45;
     }
-    to {
+    50% {
+      transform: scaleY(0.55);
       opacity: 1;
-      transform: scale(1);
     }
   }
 
-  .animate-fade-up,
-  .animate-fade-up-delay-1,
-  .animate-fade-up-delay-2,
-  .animate-fade-up-delay-3,
-  .animate-fade-up-delay-4 {
-    opacity: 0;
-    animation: fade-up 0.8s ease-out forwards;
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-line-inner {
+      opacity: 0;
+      animation: hero-mask-up 0.9s var(--ease-editorial) forwards;
+      animation-delay: var(--hero-delay, 0.08s);
+    }
+
+    .animate-fade-up,
+    .animate-fade-up-delay-1,
+    .animate-fade-up-delay-2,
+    .animate-fade-up-delay-3,
+    .animate-fade-up-delay-4 {
+      opacity: 0;
+      animation: hero-fade-up 0.8s var(--ease-editorial) forwards;
+    }
+
+    .animate-fade-up-delay-1 {
+      animation-delay: 0.14s;
+    }
+    .animate-fade-up-delay-2 {
+      animation-delay: 0.28s;
+    }
+    .animate-fade-up-delay-3 {
+      animation-delay: 0.4s;
+    }
+    .animate-fade-up-delay-4 {
+      animation-delay: 0.54s;
+    }
+
+    .animate-fade-in-delay {
+      opacity: 0;
+      animation: hero-fade-in 0.9s ease-out 0.68s forwards;
+    }
+
+    .scroll-cue-line {
+      transform-origin: top center;
+      animation: scroll-cue-pulse 2.6s ease-in-out infinite;
+    }
   }
 
-  .animate-fade-up-delay-1 {
-    animation-delay: 0.2s;
-  }
-  .animate-fade-up-delay-2 {
-    animation-delay: 0.4s;
-  }
-  .animate-fade-up-delay-3 {
-    animation-delay: 0.6s;
-  }
-  .animate-fade-up-delay-4 {
-    animation-delay: 0.8s;
+  /* Plate card subtle interactive 3D tilt container */
+  .plate-card-tilt {
+    transform-style: preserve-3d;
+    will-change: transform;
   }
 
-  .animate-fade-in,
-  .animate-fade-in-delay {
-    opacity: 0;
-    animation: fade-in 0.8s ease-out forwards;
-  }
-
-  .animate-fade-in-delay {
-    animation-delay: 0.3s;
-  }
-
-  .animate-scale-in {
-    opacity: 0;
-    animation: scale-in 0.8s ease-out forwards;
-  }
-}
-
-/* Nothing arrives by animation for anyone who asked not to be moved -
-   it is all just there. */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  [class*="animate-"] {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
+  .plate-card-badge {
+    transform: translateZ(18px);
   }
 }
